@@ -1,82 +1,28 @@
-import requests, re, csv, sys, unicodedata
+import csv, sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-SESSION = requests.Session()
-SESSION.headers.update({
-    'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15',
-    'Referer': 'https://race.netkeiba.com/',
-})
+import netkeiba
 
-VENUE_MAP = {
-    '01': '\u672d\u5e4c', '02': '\u51fd\u9928', '03': '\u798f\u5cf6', '04': '\u65b0\u6f5f', '05': '\u6771\u4eac',
-    '06': '\u4e2d\u5c71', '07': '\u4e2d\u4eac', '08': '\u4eac\u90fd', '09': '\u962a\u795e', '10': '\u5c0f\u5009',
-}
-
-# 2019年5月までの旧クラス名も現在の区分にそろえる
-CLASS_KEYWORDS = [
-    ('新馬', '新馬'), ('未勝利', '未勝利'),
-    ('1勝クラス', '1勝'), ('500万下', '1勝'),
-    ('2勝クラス', '2勝'), ('1000万下', '2勝'),
-    ('3勝クラス', '3勝'), ('1600万下', '3勝'),
-    ('オープン', 'OP'),
-]
-
-def parse_race_class(html):
-    """ページ全体だと他レースへのリンク等を誤検出するので、条件欄だけを見る。"""
-    m = re.search(r'RaceData02">(.*?)</div>', html, re.DOTALL)
-    if not m:
-        return ''
-    text = unicodedata.normalize('NFKC', m.group(1)).replace(',', '')
-    for kw, label in CLASS_KEYWORDS:
-        if kw in text:
+def dist_band(distance):
+    for limit, label in [(1200, 'sprint(~1200)'), (1600, 'mile(1201-1600)'),
+                         (2000, 'middle(1601-2000)'), (2400, 'long(2001-2400)')]:
+        if distance <= limit:
             return label
-    return ''
+    return 'ultralong(2401~)'
 
 def fetch_race_meta(race_id):
-    url = f'https://race.netkeiba.com/race/shutuba.html?race_id={race_id}'
+    meta = {'race_id': race_id, 'venue': netkeiba.VENUE_MAP.get(race_id[4:6], ''),
+            'surface': '', 'distance': 0, 'dist_band': '', 'race_class': ''}
     try:
-        r = SESSION.get(url, timeout=15)
-        html = r.content.decode('euc-jp', errors='replace')
-
-        venue_code = race_id[4:6]
-        venue = VENUE_MAP.get(venue_code, venue_code)
-
-        # surface: <span class="Dirt"> or <span class="Turf">
-        surface = ''
-        sm = re.search(r'<span class="(Dirt|Turf)">', html)
-        if sm:
-            surface = '\u829d' if sm.group(1) == 'Turf' else '\u30c0\u30fc\u30c8'
-
-        # distance: <span>1200m</span>
-        distance = 0
-        dm = re.search(r'<span>(\d{3,4})m</span>', html)
-        if dm:
-            distance = int(dm.group(1))
-
-        race_class = parse_race_class(html)
-
-        if distance <= 1200:
-            dist_band = 'sprint(~1200)'
-        elif distance <= 1600:
-            dist_band = 'mile(1201-1600)'
-        elif distance <= 2000:
-            dist_band = 'middle(1601-2000)'
-        elif distance <= 2400:
-            dist_band = 'long(2001-2400)'
-        else:
-            dist_band = 'ultralong(2401~)'
-
-        return {
-            'race_id':    race_id,
-            'venue':      venue,
-            'surface':    surface,
-            'distance':   distance,
-            'dist_band':  dist_band,
-            'race_class': race_class,
-        }
+        info = netkeiba.race_info(race_id)
+        # 障害レースは平地の分析から外すため surface を空にしておく
+        meta['surface'] = '' if info['surface'] == '障害' else info['surface']
+        meta['distance'] = info['distance']
+        meta['dist_band'] = dist_band(info['distance']) if info['distance'] else ''
+        meta['race_class'] = info['race_class']
     except Exception as e:
         print(f'  [WARN] {race_id}: {e}')
-        return {'race_id': race_id, 'venue': '', 'surface': '', 'distance': 0, 'dist_band': '', 'race_class': ''}
+    return meta
 
 def run(input_csv, output_csv):
     rows = []
@@ -88,7 +34,7 @@ def run(input_csv, output_csv):
     print(f'unique race_ids: {len(race_ids)} -> fetching meta...')
 
     meta = {}
-    with ThreadPoolExecutor(max_workers=15) as ex:
+    with ThreadPoolExecutor(max_workers=6) as ex:
         futures = {ex.submit(fetch_race_meta, rid): rid for rid in race_ids}
         done = 0
         for future in as_completed(futures):

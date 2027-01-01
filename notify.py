@@ -1,5 +1,9 @@
-import requests, re, os, json
+import base64, json, os
 from datetime import datetime, timezone, timedelta
+
+import requests
+
+import netkeiba
 
 JST = timezone(timedelta(hours=9))
 DISCORD_WEBHOOK = os.environ.get('DISCORD_WEBHOOK', '')
@@ -24,103 +28,30 @@ CONDITIONS = [
          venue=None, surface='芝', dist_min=2401, dist_max=9999, race_class='1勝', min_odds=3.0),
 ]
 
-VENUE_MAP = {
-    '01':'札幌','02':'函館','03':'福島','04':'新潟','05':'東京',
-    '06':'中山','07':'中京','08':'京都','09':'阪神','10':'小倉',
-}
-CLASS_KEYWORDS = [
-    ('新馬','新馬'),('未勝利','未勝利'),
-    ('1勝','1勝クラス'),('1勝','１勝クラス'),
-    ('2勝','2勝クラス'),('2勝','２勝クラス'),
-    ('3勝','3勝クラス'),('3勝','３勝クラス'),
-    ('Open','オープン'),('G3','G3'),('G2','G2'),('G1','G1'),
-]
-HEADERS = {'User-Agent':'Mozilla/5.0 (compatible)','Accept-Charset':'euc-jp'}
-
 def get_today_race_ids():
-    now = datetime.now(JST)
-    date_str = now.strftime('%Y%m%d')
-    url = f'https://race.netkeiba.com/top/race_list_sub.html?kaisai_date={date_str}'
-    r = requests.get(url, headers=HEADERS, timeout=15)
-    ids = re.findall(r'race_id=(\d{12})', r.text)
-    return list(dict.fromkeys(ids))
+    return netkeiba.race_ids_on(datetime.now(JST).strftime('%Y%m%d'))
 
 def get_race_info(race_id):
-    url = f'https://race.netkeiba.com/race/shutuba.html?race_id={race_id}'
-    r = requests.get(url, headers=HEADERS, timeout=15)
-    html = r.content.decode('euc-jp', errors='replace')
-    venue_code = race_id[4:6]
-    venue = VENUE_MAP.get(venue_code, '?')
-    # 距離の直前バイトで馬場判定
-    raw_bytes = r.content
-    m1 = raw_bytes.find(b'RaceData01">')
-    m2 = raw_bytes.find(b'</div>', m1) if m1 >= 0 else -1
-    surface = ''
-    if m1 >= 0 and m2 >= 0:
-        section = raw_bytes[m1:m2]
-        while b'<!--' in section:
-            cs = section.find(b'<!--')
-            ce = section.find(b'-->', cs)
-            if ce < 0: break
-            section = section[:cs] + section[ce+3:]
-        sp = section.find(b'<span> ')
-        if sp >= 0:
-            two = section[sp+7:sp+9]
-            if two == b'\xbc\xc7':
-                surface = '芝'
-            elif two == b'\xa5\xc0':
-                surface = 'ダート'
-            elif two == b'\xbe\xe3':
-                surface = '障害'
-            else:
-                surface = ''
-
-    dist = 0
-    dm = re.search(r'(\d{3,4})m', html)
-    if dm: dist = int(dm.group(1))
-    race_class = ''
-    racedata2_m = re.search(r'RaceData02">(.*?)</div>', html, re.DOTALL)
-    racedata2 = racedata2_m.group(1) if racedata2_m else html
-    for cls_key, keyword in CLASS_KEYWORDS:
-        if keyword in racedata2:
-            race_class = cls_key
-            break
+    info = netkeiba.race_info(race_id)
     start_time = None
-    tm = re.search(r'(\d{1,2}):(\d{2})発走', html)
-    if tm:
-        now = datetime.now(JST)
-        h, m = int(tm.group(1)), int(tm.group(2))
-        start_time = now.replace(hour=h, minute=m, second=0, microsecond=0)
-    return dict(race_id=race_id, venue=venue, surface=surface,
-                dist=dist, race_class=race_class, start_time=start_time)
+    if info['start']:
+        h, m = info['start']
+        start_time = datetime.now(JST).replace(hour=h, minute=m, second=0, microsecond=0)
+    return dict(race_id=race_id, venue=netkeiba.VENUE_MAP.get(race_id[4:6], '?'),
+                surface=info['surface'], dist=info['distance'],
+                race_class=info['race_class'], start_time=start_time)
 
 def get_top1_odds_and_horse(race_id):
-    url = f'https://race.netkeiba.com/api/api_get_jra_odds.html?race_id={race_id}&type=1&action=update'
-    h = {
-        'User-Agent': 'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120 Safari/537.36',
-        'Referer': 'https://race.netkeiba.com/',
-        'Accept': 'application/json,text/html,*/*',
-    }
     try:
-        r = requests.get(url, headers=h, timeout=15)
-        data = r.json()
-        if not isinstance(data, dict):
-            return None, None
-        odds_data = data.get('data', {})
-        if not isinstance(odds_data, dict):
-            print(f'    odds not ready (status={data.get("status")})')
-            return None, None
-        odds_raw = odds_data.get('odds', {}).get('1', {})
-        odds_map = {}
-        for horse_num, v in odds_raw.items():
-            try: odds_map[horse_num] = float(v[0])
-            except: pass
-        if odds_map:
-            top1_num = min(odds_map, key=odds_map.get)
-            return odds_map[top1_num], int(top1_num)
+        win = netkeiba.odds(race_id, 1)
     except Exception as e:
         print(f'    odds error: {e}')
-    return None, None
+        return None, None
+    if not win:
+        print('    odds not ready')
+        return None, None
+    top1 = min(win, key=win.get)
+    return win[top1], top1[0]
 
 def check_conditions(info, odds):
     matched = []
@@ -157,18 +88,19 @@ def send_discord(message):
     resp = requests.post(DISCORD_WEBHOOK, json={'content': message}, timeout=10)
     print(f'[Discord] status={resp.status_code}')
 
-import base64
-
 def main():
     now = datetime.now(JST)
     print(f'=== notify.py [{now.strftime("%Y-%m-%d %H:%M")} JST] ===')
     race_ids = get_today_race_ids()
     print(f'today races: {len(race_ids)}')
 
+    unreadable = 0
     for race_id in race_ids:
         try:
             info = get_race_info(race_id)
-            if not info['start_time']: continue
+            if not info['start_time']:
+                unreadable += 1
+                continue
 
             minutes_until = (info['start_time'] - now).total_seconds() / 60
             if not (NOTIFY_MIN <= minutes_until <= NOTIFY_MAX): continue
@@ -221,6 +153,9 @@ def main():
             print(f'  error [{race_id}]: {e}')
 
     print('=== done ===')
+    if race_ids and unreadable == len(race_ids):
+        # サイトの仕様変更で全滅しても「成功」に見えてしまうのを防ぐ
+        raise SystemExit('発走時刻を1件も読み取れませんでした。netkeibaのページ構造を確認してください')
 
 if __name__ == '__main__':
     main()

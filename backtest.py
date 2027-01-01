@@ -1,27 +1,13 @@
-import requests, re, csv, sys, time
+import csv, sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 
-JST = timezone(timedelta(hours=9))
-SESSION = requests.Session()
-SESSION.headers.update({
-    'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15',
-    'Referer': 'https://race.netkeiba.com/',
-    'Accept': 'application/json, text/html, */*',
-    'Accept-Language': 'ja-JP,ja;q=0.9',
-})
+import netkeiba
 
+JST = timezone(timedelta(hours=9))
 def get_race_ids_for_date(yyyymmdd):
-    # race_list.html は前後の開催日のレースも含むため、その日だけを返す _sub を使う
-    url = f'https://race.netkeiba.com/top/race_list_sub.html?kaisai_date={yyyymmdd}'
     try:
-        r = SESSION.get(url, timeout=15)
-        html = r.content.decode('utf-8', errors='ignore')
-        all_ids = re.findall(r'race_id=(\d{12})', html)
-        race_ids = list(dict.fromkeys(
-            rid for rid in all_ids if rid[:4] == yyyymmdd[:4]
-        ))
-        return sorted(race_ids)
+        return netkeiba.race_ids_on(yyyymmdd)
     except Exception as e:
         print(f'  [ERROR] get_race_ids {yyyymmdd}: {e}')
         return []
@@ -36,58 +22,21 @@ def get_dates(start_yyyymmdd, end_yyyymmdd):
     return dates
 
 def fetch_odds(race_id):
-    url = f'https://race.netkeiba.com/api/api_get_jra_odds.html?race_id={race_id}&type=1&action=update'
+    """単勝オッズを人気順で返す"""
     try:
-        r = SESSION.get(url, timeout=15)
-        data = r.json()
-        status = data.get('status', '')
-        odds_raw = data.get('data', {}).get('odds', {}).get('1', {})
-        if not odds_raw:
-            return None, f'empty({status})'
-        odds = []
-        for k, v in odds_raw.items():
-            try:
-                odds.append({
-                    'horse_num': int(k),
-                    'odds':      float(v[0]),
-                    'popular':   int(v[2]) if len(v) > 2 else 99
-                })
-            except:
-                pass
-        odds.sort(key=lambda x: x['popular'])
-        return odds, status
+        win = netkeiba.odds(race_id, 1)
     except Exception as e:
         return None, str(e)
+    odds = [{'horse_num': k[0], 'odds': v} for k, v in win.items()]
+    odds.sort(key=lambda x: (x['odds'], x['horse_num']))
+    return odds or None, 'ok' if odds else 'empty'
 
 def fetch_result(race_id):
     try:
-        url = f'https://race.netkeiba.com/race/result.html?race_id={race_id}'
-        r = SESSION.get(url, timeout=15)
-        html = r.content.decode('euc-jp', errors='replace')
-        winner = None
-        # After euc-jp decode, Japanese chars appear as Unicode normally
-        m = re.search(
-            r'<div class="Rank">1<br[^>]*/?>.*?</div>.*?'
-            r'<td class="Num Waku\d+">[^<]*<div>(\d+)</div>.*?'
-            r'<td class="Num Waku\d+">[^<]*<div>(\d+)</div>',
-            html, re.DOTALL
-        )
-        if m:
-            winner = int(m.group(2))  # group(2) = horse number
-
-        win_odds = None
-        pay_m = re.search(
-            r'class="Tansho".*?<td class="Payout"><span>([\d,]+)',
-            html, re.DOTALL
-        )
-        if pay_m:
-            win_odds = float(pay_m.group(1).replace(',', '')) / 100.0
-
-        if winner:
-            print(f'    result: winner={winner} win_odds={win_odds}')
-            return winner, win_odds
-        else:
-            print(f'    [FAIL] fetch_result {race_id}: winner not found')
+        _, pays = netkeiba.race_result(race_id)
+        for (num,), yen in pays.get('Tansho', {}).items():
+            return num, yen / 100.0
+        print(f'    [FAIL] fetch_result {race_id}: winner not found')
     except Exception as e:
         print(f'    [WARN] result {race_id}: {e}')
     return None, None
@@ -135,11 +84,7 @@ def run_backtest(start_date, end_date, output_csv='backtest_result.csv'):
             if not odds_arr or len(odds_arr) < 4:
                 return None
             spread, pick_ratio, bets = calc_wareme(odds_arr)
-            for attempt in range(3):
-                winner, win_odds = fetch_result(race_id)
-                if winner and win_odds:
-                    break
-                time.sleep(1 + attempt)
+            winner, win_odds = fetch_result(race_id)
             top1_num  = odds_arr[0]['horse_num']
             top1_odds = odds_arr[0]['odds']
             invest, payout, hit = 0, 0, False
@@ -172,7 +117,7 @@ def run_backtest(start_date, end_date, output_csv='backtest_result.csv'):
                 'top1_payout': top1_payout,
             }
 
-        with ThreadPoolExecutor(max_workers=15) as ex:
+        with ThreadPoolExecutor(max_workers=6) as ex:
             futures = {ex.submit(process_race, rid): rid for rid in race_ids}
             date_rows = []
             for future in as_completed(futures):

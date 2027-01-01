@@ -43,7 +43,7 @@ jobs:
           result = {}
           for yyyymmdd in days:
             result[yyyymmdd] = {}
-            url = f'https://race.netkeiba.com/top/race_list.html?kaisai_date={yyyymmdd}'
+            url = f'https://race.netkeiba.com/top/race_list_sub.html?kaisai_date={yyyymmdd}'
             try:
               req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X)'})
               with urllib.request.urlopen(req, timeout=10) as r:
