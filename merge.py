@@ -1,27 +1,34 @@
-import csv, glob, sys
+import glob, os, re, sys
 
-def merge(pattern, out):
-    files = sorted(glob.glob(pattern))
-    files = [f for f in files if 'all' not in f]
-    print(f'found: {files}')
+from racedata import clean_rows, read_csv, write_csv
+
+
+def find_files(mode):
+    if mode == 'enriched':
+        return sorted(glob.glob('backtest_20*_enriched.csv'))
+    # 'backtest_20*.csv' だと _enriched.csv まで拾うので年だけの名前に限定する
+    files = sorted(f for f in glob.glob('backtest_20*.csv')
+                   if re.fullmatch(r'backtest_\d{4}\.csv', f))
+    # 2025年だけは backtest_result.csv という名前で保存されている
+    if 'backtest_2025.csv' not in files and os.path.exists('backtest_result.csv'):
+        files.append('backtest_result.csv')
+    return files
+
+
+def merge(mode):
+    out = 'backtest_all_enriched.csv' if mode == 'enriched' else 'backtest_all.csv'
     rows = []
-    for f in files:
-        with open(f, newline='', encoding='utf-8-sig') as fp:
-            reader = csv.DictReader(fp)
-            file_rows = list(reader)
-            rows.extend(file_rows)
-            print(f'  {f}: {len(file_rows)} rows')
+    for f in find_files(mode):
+        file_rows = read_csv(f)
+        rows.extend(file_rows)
+        print(f'  {f}: {len(file_rows)} rows')
     if not rows:
         print('no data')
         sys.exit(1)
-    with open(out, 'w', newline='', encoding='utf-8-sig') as fp:
-        writer = csv.DictWriter(fp, fieldnames=rows[0].keys())
-        writer.writeheader()
-        writer.writerows(rows)
-    print(f'merged: {len(rows)} rows -> {out}')
+    merged = clean_rows(rows)
+    write_csv(out, merged)
+    print(f'merged: {len(rows)} rows -> {len(merged)} races -> {out}')
 
-mode = sys.argv[1] if len(sys.argv) > 1 else 'raw'
-if mode == 'enriched':
-    merge('backtest_20*_enriched.csv', 'backtest_all_enriched.csv')
-else:
-    merge('backtest_20*.csv', 'backtest_all.csv')
+
+if __name__ == '__main__':
+    merge(sys.argv[1] if len(sys.argv) > 1 else 'raw')

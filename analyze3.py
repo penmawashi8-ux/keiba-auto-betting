@@ -1,26 +1,27 @@
-import csv, sys
+import sys
 from collections import defaultdict
+
+from racedata import load_races
 
 def load(path):
     rows = []
-    with open(path, encoding='utf-8-sig') as f:
-        for r in csv.DictReader(f):
-            rows.append({
-                'race_id':     r['race_id'],
-                'date':        r['date'],
-                'year':        r['date'][:4],
-                'spread':      float(r['spread']),
-                'num_picks':   int(r['num_picks']),
-                'invest':      int(r['invest']),
-                'payout':      int(r['payout']),
-                'top1_hit':    int(r.get('top1_hit', 0)),
-                'top1_payout': int(r.get('top1_payout', 0)),
-                'top1_odds':   float(r.get('top1_odds', 0)),
-                'venue':       r.get('venue', ''),
-                'surface':     r.get('surface', ''),
-                'dist_band':   r.get('dist_band', ''),
-                'race_class':  r.get('race_class', ''),
-            })
+    for r in load_races(path):
+        rows.append({
+            'race_id':     r['race_id'],
+            'date':        r['date'],
+            'year':        r['date'][:4],
+            'spread':      float(r['spread']),
+            'num_picks':   int(r['num_picks']),
+            'invest':      int(r['invest']),
+            'payout':      int(r['payout']),
+            'top1_hit':    int(r.get('top1_hit', 0)),
+            'top1_payout': int(r.get('top1_payout', 0)),
+            'top1_odds':   float(r.get('top1_odds', 0)),
+            'venue':       r.get('venue', ''),
+            'surface':     r.get('surface', ''),
+            'dist_band':   r.get('dist_band', ''),
+            'race_class':  r.get('race_class', ''),
+        })
     return rows
 
 def roi1(rows):
@@ -43,11 +44,11 @@ def run(path):
     valid = [r for r in rows if r['surface']]
     print(f'total: {len(rows)} rows (with meta: {len(valid)})\n')
 
-    SURF = {'\u82dd': 'Turf', '\u30c0\u30fc\u30c8': 'Dirt'}
+    SURF = {'\u829d': 'Turf', '\u30c0\u30fc\u30c8': 'Dirt'}
     CLS = {
         '\u65b0\u99ac': 'Maiden-debut', '\u672a\u52dd\u5229': 'Maiden',
         '1\u52dd': '1win', '2\u52dd': '2win', '3\u52dd': '3win',
-        'OP': 'Open', 'G3': 'G3', 'G2': 'G2', 'G1': 'G1'
+        '旧条件': 'Old-class', 'OP': 'Open', 'G3': 'G3', 'G2': 'G2', 'G1': 'G1'
     }
 
     # ============================================================

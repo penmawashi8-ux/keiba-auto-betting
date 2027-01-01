@@ -1,4 +1,4 @@
-import requests, re, csv, sys, time
+import requests, re, csv, sys, unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 SESSION = requests.Session()
@@ -9,8 +9,28 @@ SESSION.headers.update({
 
 VENUE_MAP = {
     '01': '\u672d\u5e4c', '02': '\u51fd\u9928', '03': '\u798f\u5cf6', '04': '\u65b0\u6f5f', '05': '\u6771\u4eac',
-    '06': '\u4e2d\u5c71', '07': '\u4e2d\u4eac', '08': '\u4eac\u90fd', '09': '\u9623\u795e', '10': '\u5c0f\u5009',
+    '06': '\u4e2d\u5c71', '07': '\u4e2d\u4eac', '08': '\u4eac\u90fd', '09': '\u962a\u795e', '10': '\u5c0f\u5009',
 }
+
+# 2019年5月までの旧クラス名も現在の区分にそろえる
+CLASS_KEYWORDS = [
+    ('新馬', '新馬'), ('未勝利', '未勝利'),
+    ('1勝クラス', '1勝'), ('500万下', '1勝'),
+    ('2勝クラス', '2勝'), ('1000万下', '2勝'),
+    ('3勝クラス', '3勝'), ('1600万下', '3勝'),
+    ('オープン', 'OP'),
+]
+
+def parse_race_class(html):
+    """ページ全体だと他レースへのリンク等を誤検出するので、条件欄だけを見る。"""
+    m = re.search(r'RaceData02">(.*?)</div>', html, re.DOTALL)
+    if not m:
+        return ''
+    text = unicodedata.normalize('NFKC', m.group(1)).replace(',', '')
+    for kw, label in CLASS_KEYWORDS:
+        if kw in text:
+            return label
+    return ''
 
 def fetch_race_meta(race_id):
     url = f'https://race.netkeiba.com/race/shutuba.html?race_id={race_id}'
@@ -25,7 +45,7 @@ def fetch_race_meta(race_id):
         surface = ''
         sm = re.search(r'<span class="(Dirt|Turf)">', html)
         if sm:
-            surface = '\u82dd' if sm.group(1) == 'Turf' else '\u30c0\u30fc\u30c8'
+            surface = '\u829d' if sm.group(1) == 'Turf' else '\u30c0\u30fc\u30c8'
 
         # distance: <span>1200m</span>
         distance = 0
@@ -33,21 +53,7 @@ def fetch_race_meta(race_id):
         if dm:
             distance = int(dm.group(1))
 
-        # class: <h1 class="Race_Name">...</h1>
-        race_class = ''
-        for kw, label in [
-            ('\u65b0\u99ac', '\u65b0\u99ac'),
-            ('\u672a\u52dd\u5229', '\u672a\u52dd\u5229'),
-            ('1\u52dd\u30af\u30e9\u30b9', '1\u52dd'),
-            ('2\u52dd\u30af\u30e9\u30b9', '2\u52dd'),
-            ('3\u52dd\u30af\u30e9\u30b9', '3\u52dd'),
-            ('\u30aa\u30fc\u30d7\u30f3', 'OP'),
-            ('G\u2160', 'G1'), ('G\u2161', 'G2'), ('G\u2162', 'G3'),
-            ('G1', 'G1'), ('G2', 'G2'), ('G3', 'G3'),
-        ]:
-            if kw in html:
-                race_class = label
-                break
+        race_class = parse_race_class(html)
 
         if distance <= 1200:
             dist_band = 'sprint(~1200)'

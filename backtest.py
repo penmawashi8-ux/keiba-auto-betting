@@ -1,4 +1,4 @@
-import requests, re, time, csv, sys
+import requests, re, csv, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 
@@ -12,7 +12,8 @@ SESSION.headers.update({
 })
 
 def get_race_ids_for_date(yyyymmdd):
-    url = f'https://race.netkeiba.com/top/race_list.html?kaisai_date={yyyymmdd}'
+    # race_list.html は前後の開催日のレースも含むため、その日だけを返す _sub を使う
+    url = f'https://race.netkeiba.com/top/race_list_sub.html?kaisai_date={yyyymmdd}'
     try:
         r = SESSION.get(url, timeout=15)
         html = r.content.decode('utf-8', errors='ignore')
@@ -25,13 +26,12 @@ def get_race_ids_for_date(yyyymmdd):
         print(f'  [ERROR] get_race_ids {yyyymmdd}: {e}')
         return []
 
-def get_weekend_dates(start_yyyymmdd, end_yyyymmdd):
+def get_dates(start_yyyymmdd, end_yyyymmdd):
     start = datetime.strptime(start_yyyymmdd, '%Y%m%d')
     end   = datetime.strptime(end_yyyymmdd,   '%Y%m%d')
     dates, d = [], start
     while d <= end:
-        if d.weekday() in [5, 6]:
-            dates.append(d.strftime('%Y%m%d'))
+        dates.append(d.strftime('%Y%m%d'))  # 祝日の月曜や年末年始の開催もあるので全日見る
         d += timedelta(days=1)
     return dates
 
@@ -118,12 +118,14 @@ def calc_wareme(odds_arr):
     return round(spread, 3), round(pick_ratio, 3), best_bets
 
 def run_backtest(start_date, end_date, output_csv='backtest_result.csv'):
-    dates = get_weekend_dates(start_date, end_date)
+    dates = get_dates(start_date, end_date)
     print(f'target: {len(dates)} days  {dates[0]} - {dates[-1]}')
     rows = []
+    seen = set()
     for date in dates:
         print(f'\n=== {date} ===')
-        race_ids = get_race_ids_for_date(date)
+        race_ids = [rid for rid in get_race_ids_for_date(date) if rid not in seen]
+        seen.update(race_ids)
         print(f'  races: {len(race_ids)}')
         if not race_ids:
             continue
@@ -133,7 +135,11 @@ def run_backtest(start_date, end_date, output_csv='backtest_result.csv'):
             if not odds_arr or len(odds_arr) < 4:
                 return None
             spread, pick_ratio, bets = calc_wareme(odds_arr)
-            winner, win_odds = fetch_result(race_id)
+            for attempt in range(3):
+                winner, win_odds = fetch_result(race_id)
+                if winner and win_odds:
+                    break
+                time.sleep(1 + attempt)
             top1_num  = odds_arr[0]['horse_num']
             top1_odds = odds_arr[0]['odds']
             invest, payout, hit = 0, 0, False

@@ -2,26 +2,26 @@
 backtest_result.csv を読み込んで複数戦略を比較分析する
 再スクレイピング不要・高速
 """
-import csv, sys
+import sys
 from collections import defaultdict
+
+from racedata import load_races
 
 def load_csv(path='backtest_result.csv'):
     rows = []
-    with open(path, encoding='utf-8-sig') as f:
-        for r in csv.DictReader(f):
-            rows.append({
-                'race_id':    r['race_id'],
-                'date':       r['date'],
-                'spread':     float(r['spread']),
-                'pick_ratio': float(r['pick_ratio']),
-                'num_horses': int(r['num_horses']),
-                'num_picks':  int(r['num_picks']),
-                'invest':     int(r['invest']),
-                'payout':     int(r['payout']),
-                'hit':        int(r['hit']),
-                'winner':     r['winner'],
-                'win_odds':   float(r['win_odds']) if r['win_odds'] else None,
-            })
+    for r in load_races(path):
+        rows.append({
+            'race_id':     r['race_id'],
+            'date':        r['date'],
+            'spread':      float(r['spread']),
+            'pick_ratio':  float(r['pick_ratio']),
+            'num_picks':   int(r['num_picks']),
+            'invest':      int(r['invest']),
+            'payout':      int(r['payout']),
+            'hit':         int(r['hit']),
+            'top1_hit':    int(r['top1_hit']),
+            'top1_payout': int(r['top1_payout']),
+        })
     return rows
 
 def roi(invest_total, payout_total):
@@ -62,22 +62,12 @@ def run(path='backtest_result.csv'):
     print('='*70)
     print('【戦略B】1番人気1頭だけ 100円')
     print('='*70)
-    # 1番人気が的中 = winner が portfolio の1番目の馬
-    # ※ num_picks>=1 のレースでは「1番人気」はportfolio[0]
-    # hitデータがあるが、1番人気単体hitかどうかは winner==top1 で判断する必要がある
-    # 今のCSVには top1_num がないので win_odds で代用:
-    # hit=1 かつ num_picks>=1 のとき、1番人気が勝った = win_odds <= (portfolio内最低オッズ想定)
-    # 近似: hit=1 なら1番人気が勝ったと仮定（pick内の誰かが勝った）
-    # より正確には: 「pick内で最もオッズが低い馬」= 1番人気 → 100円だけ買う
-    # ここでは hit=1 = pick内的中 として、payout = win_odds * 100 で計算
     for th in [1.0, 2.0, 3.0, 5.0, 8.0, 10.0, 15.0]:
         sub = []
         for r in rows:
             if r['spread'] < th or r['num_picks'] < 1:
                 continue
-            hit = r['hit']
-            payout = int(r['win_odds'] * 100) if (hit and r['win_odds']) else 0
-            sub.append(dict(r, _invest=100, _payout=payout, _hit=hit))
+            sub.append(dict(r, _invest=100, _payout=r['top1_payout'], _hit=r['top1_hit']))
         if sub:
             analyze(f'spread>={th:.0f}', sub)
 
@@ -93,32 +83,12 @@ def run(path='backtest_result.csv'):
         for r in rows:
             if r['spread'] < th or r['num_picks'] != 1:
                 continue
-            payout = int(r['win_odds'] * 100) if (r['hit'] and r['win_odds']) else 0
-            sub.append(dict(r, _invest=100, _payout=payout, _hit=r['hit']))
+            sub.append(dict(r, _invest=100, _payout=r['top1_payout'], _hit=r['top1_hit']))
         if sub:
             analyze(f'spread>={th:.0f}, picks=1', sub)
 
-    # ============================================================
-    # 戦略D: spreadが高いレースで「逆張り」= 穴馬狙い
-    # portfolioに入らなかった馬の中で最低オッズ（最上位の穴馬）を100円
-    # ※ hitデータが「portfolio内的中」なので、穴馬的中は hit=0 かつ winner存在
-    # ============================================================
-    print()
-    print('='*70)
-    print('【戦略D】穴馬狙い: portfolio外の最上位馬 100円')
-    print('  ※ hit=0 かつ winner存在 = 穴馬が勝った')
-    print('='*70)
-    for th in [3.0, 5.0, 8.0, 10.0, 15.0, 20.0]:
-        sub = []
-        for r in rows:
-            if r['spread'] < th or r['num_picks'] < 1 or not r['winner']:
-                continue
-            # portfolio外が勝った = hit=0
-            穴的中 = (r['hit'] == 0)
-            payout = int(r['win_odds'] * 100) if (穴的中 and r['win_odds']) else 0
-            sub.append(dict(r, _invest=100, _payout=payout, _hit=穴的中))
-        if sub:
-            analyze(f'spread>={th:.0f}', sub)
+    # 旧・戦略D（穴馬狙い）は削除。CSVに1番人気以外の馬番が無く、
+    # 「portfolio外の最上位馬」が勝ったかどうかを判定できないため。
 
     # ============================================================
     # 戦略E: pick_ratio別 (ポートフォリオの絞り込み度)
@@ -147,8 +117,7 @@ def run(path='backtest_result.csv'):
         if r['num_picks'] < 1:
             continue
         month = r['date'][:6]
-        payout = int(r['win_odds'] * 100) if (r['hit'] and r['win_odds']) else 0
-        by_month[month].append(dict(r, _invest=100, _payout=payout, _hit=r['hit']))
+        by_month[month].append(dict(r, _invest=100, _payout=r['top1_payout'], _hit=r['top1_hit']))
     for month in sorted(by_month):
         sub = by_month[month]
         analyze(month, sub)
