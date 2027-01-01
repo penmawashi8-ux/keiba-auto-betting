@@ -63,6 +63,7 @@ var portfolio=window.cachedPortfolio;
 var raceId=typeof getRaceId==='function'?getRaceId():'';
 if(!portfolio||!portfolio.found){alert('ポートフォリオがありません');return;}
 if(!raceId||raceId.length!==12){alert('race_idが不正です');return;}
+if(portfolio.raceId!==raceId){alert('買い目と選択中のレースが違います。オッズを取得し直してください');return;}
 var token=localStorage.getItem('gh_token')||prompt('GitHub Token:');
 if(token)localStorage.setItem('gh_token',token);
 var venue=raceId.slice(4,6);
@@ -103,17 +104,6 @@ window.calculatePortfolio=calculatePortfolio;
 window.displayPortfolioInfo=displayPortfolioInfo;
 window.goToUmaca=goToUmaca;
 window.cachedPortfolio=null;
-function generateMockOdds(){
-var mock=[];
-for(var i=1;i<=12;i++){
-mock.push({horse_num:i,horse_name:'',odds:Math.round((1+Math.random()*19)*10)/10,popular:i});
-}
-mock.sort(function(a,b){return a.odds-b.odds;});
-mock.forEach(function(o,i){o.popular=i+1;});
-return mock;
-}
-window.generateMockOdds=generateMockOdds;
-
 function displayResults(odds,portfolio){
 var el=document.getElementById('oddsResult');
 if(!el)return;

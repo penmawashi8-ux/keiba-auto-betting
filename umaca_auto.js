@@ -5,6 +5,19 @@ const birth = Keychain.get('ipat_birth');
 const req = new Request('https://raw.githubusercontent.com/penmawashi8-ux/keiba-auto-betting/main/bet_target.json?t=' + Date.now());
 const info = await req.loadJSON();
 
+// 古い買い目や発走後のレースを買わないための確認（時刻はすべて日本時間）
+const MAX_AGE_MIN = 20;
+const updatedAt = Date.parse(String(info.updated_at).replace(' ', 'T') + ':00+09:00');
+const startAt = Date.parse(String(info.updated_at).slice(0, 10) + 'T' + info.start_time + ':00+09:00');
+const ageMin = (Date.now() - updatedAt) / 60000;
+if (!(ageMin >= -2 && ageMin <= MAX_AGE_MIN) || !(Date.now() < startAt)) {
+  const a = new Alert();
+  a.title = '購入を中止しました';
+  a.message = `買い目が古いか、発走時刻を過ぎています。\n更新: ${info.updated_at}\n${info.venue} ${info.race_num}R ${info.start_time}発走`;
+  await a.present();
+  return;
+}
+
 const venueName = info.venue;
 const raceNum = info.race_num;
 const horseNum = info.top1_horse_num;

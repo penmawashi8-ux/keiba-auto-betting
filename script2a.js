@@ -49,6 +49,9 @@ function triggerActions() {
 }
 
 async function handleFetchOdds() {
+  // 前のレースの買い目が残って購入されるのを防ぐ
+  cachedPortfolio = null;
+  window.cachedPortfolio = null;
   // kaisai情報を更新してからrace_id取得
   var date = document.getElementById('raceDate').value;
   var venueCode = document.getElementById('raceVenue').value;
@@ -131,24 +134,14 @@ async function handleFetchOdds() {
   var dataSource = '';
 
   try {
-    try {
-      var oddsJson = await loadOddsJson(raceId);
-      if(oddsJson.race_id && raceId && oddsJson.race_id !== raceId){showError("race_id mismatch\n select:"+raceId+"\n fetched:"+oddsJson.race_id);return;}
-      odds = oddsJson;
-      dataSource = 'OK: odds.json';
-    } catch(e) {
-      console.warn('odds.json failed:', e.message);
-      showError(e.message);
-    }
-
-    if (!odds || odds.length === 0) {
-      odds = generateMockOdds();
-      dataSource = 'DEMO data';
-    }
+    // 取得できないときは止める（仮のオッズで買い目を作らない）
+    odds = parseOdds(oddsData, raceId);
+    dataSource = 'OK: ' + raceId;
 
     var portfolio = calculatePortfolio(odds,document.getElementById("budgetInput")&&document.getElementById("budgetInput").value,document.getElementById("countInput")&&document.getElementById("countInput").value);
+    portfolio.raceId = raceId;
     cachedPortfolio = portfolio;
-window.cachedPortfolio = portfolio;
+    window.cachedPortfolio = portfolio;
 
     document.getElementById('dataSource').textContent = dataSource;
     displayResults(odds, portfolio);
@@ -169,15 +162,10 @@ window.cachedPortfolio = portfolio;
   }
 }
 
-async function loadOddsJson(expectedRaceId) {
-  var url = 'https://raw.githubusercontent.com/penmawashi8-ux/keiba-auto-betting/main/odds.json?t=' + Date.now();
-  var res = await fetch(url);
-  if (!res.ok) {
-    throw new Error('odds.json not found (HTTP ' + res.status + ')');
+function parseOdds(data, raceId) {
+  if (data.race_id !== raceId) {
+    throw new Error('別レースのオッズです（選択 ' + raceId + ' / 取得 ' + data.race_id + '）');
   }
-  var text = await res.text();
-  var data = JSON.parse(text);
-
   if (data.status !== 'ok' && data.status !== 'result' && data.status !== 'middle') {
 
     throw new Error('Odds error: ' + (data.error || data.status || 'unknown'));
@@ -189,7 +177,7 @@ async function loadOddsJson(expectedRaceId) {
   }
   var oddsArr = Object.entries(oddsObj).map(function(e) {
     return {horse_num: parseInt(e[0]), horse_name: '', odds: parseFloat(e[1][0]), popular: parseInt(e[1][2])};
-  }).filter(function(o) { return !isNaN(o.odds); });
+  }).filter(function(o) { return o.odds > 0; });
   oddsArr.sort(function(a,b){ return a.popular - b.popular; });
   return oddsArr;
 }
@@ -197,7 +185,7 @@ async function loadOddsJson(expectedRaceId) {
 window.updatePreview = updatePreview;
 window.triggerActions = triggerActions;
 window.handleFetchOdds = handleFetchOdds;
-window.loadOddsJson = loadOddsJson;
+window.parseOdds = parseOdds;
 window.showError = showError;
 window.hideError = hideError;
 window.showLoading = showLoading;

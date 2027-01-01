@@ -11,3 +11,5 @@
 | `check_conditions.py` | `notify.py` の通知条件を年別に検証 |
 | `fetch_exotics.py` / `analyze_exotics.py` | 3連複・3連単の取得 / 比較（結果は `exotics_result.txt`） |
 | `test_data.py` | データと解析のテスト: `python3 -m unittest test_data` |
+| `ev_model.py` | 3連複の的中確率と期待値の計算を、調整用と採点用に年を分けて検証（結果は `ev_result.txt`） |
+| `test_web.js` | 購入まわりの安全確認: `node test_web.js` |
