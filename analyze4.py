@@ -45,7 +45,7 @@ SURF = {'\u829d': 'Turf', '\u30c0\u30fc\u30c8': 'Dirt'}
 CLS = {
     '\u65b0\u99ac': 'Maiden-debut', '\u672a\u52dd\u5229': 'Maiden',
     '1\u52dd': '1win', '2\u52dd': '2win', '3\u52dd': '3win',
-    '旧条件': 'Old-class', 'OP': 'Open', 'G3': 'G3', 'G2': 'G2', 'G1': 'G1'
+    'OP': 'Open', 'G3': 'G3', 'G2': 'G2', 'G1': 'G1'
 }
 
 # top conditions from analyze3 results (odds>=3.0 filter)

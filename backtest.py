@@ -33,7 +33,7 @@ def fetch_odds(race_id):
 
 def fetch_result(race_id):
     try:
-        _, pays = netkeiba.race_result(race_id)
+        pays = netkeiba.race_result(race_id)
         for (num,), yen in pays.get('Tansho', {}).items():
             return num, yen / 100.0
         print(f'    [FAIL] fetch_result {race_id}: winner not found')

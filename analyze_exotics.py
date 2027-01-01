@@ -12,6 +12,7 @@ from itertools import combinations, permutations
 CACHE = 'cache/exotics'
 OUT = 'exotics_summary.csv'
 TOPS = (3, 4, 5)   # 相手に選ぶ頭数（単勝人気順）
+EV_LEVELS = (0.8, 0.9, 1.0, 1.1)
 BANDS = [('1.1倍以下', 1.0, 1.1), ('1.2〜1.3倍', 1.2, 1.3), ('1.4〜1.5倍', 1.4, 1.5),
          ('1.5倍以下 計', 1.0, 1.5), ('2.0〜2.9倍(比較用)', 2.0, 2.9)]
 
@@ -32,11 +33,12 @@ def analyze_race(d):
     pays = {k: {tuple(c): y for c, y in v} for k, v in d['pays'].items()}
     ranked = sorted(win, key=lambda h: (win[h], h))
     fav, others = ranked[0], ranked[1:]
-    place = {num: rank for rank, num in d['order']}
     fuku3 = {tuple(sorted(c)): y for c, y in pays['Fuku3'].items()}
     tan3 = pays['Tan3']
+    # 着順は3連単の的中目から求める（同着なら良いほうの着順）
+    place = min((c.index(fav) + 1 for c in tan3 if fav in c), default=99)
 
-    row = {'race_id': d['race_id'], 'fav': fav, 'fav_odds': win[fav], 'fav_place': place.get(fav, 99)}
+    row = {'race_id': d['race_id'], 'fav': fav, 'fav_odds': win[fav], 'fav_place': place}
 
     # 各券種のオッズに織り込まれた「本命の確率」
     s1 = sum(1 / o for o in win.values())
@@ -64,6 +66,15 @@ def analyze_race(d):
             if key in trio and all(perms):
                 ratios.append(trio[key] * sum(1 / o for o in perms))
         row[f'ratio_{k}'] = sum(ratios) / len(ratios) if ratios else None
+    # 3連単のオッズを「正しい確率」とみなし、期待値が基準以上の3連複だけを買う
+    prob = {}
+    for c, o in tri.items():
+        key = tuple(sorted(c))
+        prob[key] = prob.get(key, 0) + 1 / o / s3
+    for th in EV_LEVELS:
+        picks = [c for c, o in trio.items() if fav in c and o <= 100 and o * prob.get(c, 0) >= th]
+        row[f'ev_{th}'] = dutch(picks, trio, fuku3)
+        row[f'evn_{th}'] = len(picks)
     return row
 
 
@@ -109,6 +120,12 @@ def report(rows):
             print(f'    差(3連複−1着固定) {pct(diff)}')
             print(f'    同じ3頭のオッズ比 3連複÷3連単6点 = '
                   f'{mean_ci([r[f"ratio_{k}"] for r in sub])[0]:.3f}')
+        print('[3] 3連単オッズから見て割安な本命軸3連複だけを買う（100倍以下、最終オッズ）')
+        for th in EV_LEVELS:
+            v = [r[f'ev_{th}'] for r in sub if r[f'ev_{th}'] is not None]
+            if len(v) > 1:
+                n = sum(r[f'evn_{th}'] for r in sub) / len(v)
+                print(f'  推定期待値{th:.1f}以上: {len(v):4d}レース 平均{n:4.1f}点  回収率 {pct(v)}')
 
 
 def main():

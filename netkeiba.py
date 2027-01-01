@@ -77,13 +77,7 @@ def parse_race_info(html):
 
 
 def parse_result(html):
-    """着順と払戻（100円あたり）。同着で的中が複数ある場合はすべて返す。"""
-    order = []
-    for row in re.findall(r'<tr class="FirstDisplay HorseList".*?</tr>', html, re.DOTALL):
-        rank = re.search(r'<div class="Rank">(\d+)</div>', row)
-        num = re.search(r'<td class="Num Txt_C">\s*<div>(\d+)</div>', row)
-        if rank and num:
-            order.append((int(rank.group(1)), int(num.group(1))))
+    """単勝・3連複・3連単の払戻（100円あたり）。同着で的中が複数ある場合はすべて返す。"""
     pays = {}
     for name, size in (('Tansho', 1), ('Fuku3', 3), ('Tan3', 3)):
         m = re.search(rf'<tr class="{name}">(.*?)</tr>', html, re.DOTALL)
@@ -96,7 +90,7 @@ def parse_result(html):
         combos = [tuple(nums[i:i + size]) for i in range(0, len(nums), size)]
         if yen and len(combos) == len(yen):
             pays[name] = dict(zip(combos, yen))
-    return order, pays
+    return pays
 
 
 def race_result(race_id):

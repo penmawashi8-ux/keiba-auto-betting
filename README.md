@@ -1,2 +1,13 @@
 # keiba-auto-betting
 競馬馬券自動購入アプリ - iPhone Safari対応
+
+## バックテスト
+| ファイル | 役割 |
+|---|---|
+| `netkeiba.py` | netkeibaの取得・解析（全スクリプト共通） |
+| `backtest.py` / `enrich.py` / `merge.py` | 単勝の成績を取得 / 条件を付与 / 年別を統合 |
+| `racedata.py` | CSVの読み書き。分析は必ず `load_races` で重複を除いて読む |
+| `analyze*.py` | 単勝1番人気の条件別集計 |
+| `check_conditions.py` | `notify.py` の通知条件を年別に検証 |
+| `fetch_exotics.py` / `analyze_exotics.py` | 3連複・3連単の取得 / 比較（結果は `exotics_result.txt`） |
+| `test_data.py` | データと解析のテスト: `python3 -m unittest test_data` |

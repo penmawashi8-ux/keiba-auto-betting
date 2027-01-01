@@ -1,4 +1,4 @@
-"""3連複・3連単の最終オッズ、着順、払戻を取得して cache/exotics/ に保存する。
+"""3連複・3連単の最終オッズと払戻を取得して cache/exotics/ に保存する。
 
 使い方: python3 fetch_exotics.py backtest_all_enriched.csv [並列数]
 対象は「1番人気1.5倍以下の全レース」と、比較用の「1番人気2.0〜2.9倍」から無作為抽出。
@@ -27,8 +27,8 @@ def fetch(race_id):
     if os.path.exists(path):
         return True
     try:
-        order, pays = netkeiba.race_result(race_id)
-        data = {'race_id': race_id, 'order': order,
+        pays = netkeiba.race_result(race_id)
+        data = {'race_id': race_id,
                 'pays': {k: [[list(c), y] for c, y in v.items()] for k, v in pays.items()}}
         for name, t in (('win', 1), ('trio', 7), ('trifecta', 8)):
             data[name] = [[list(c), o] for c, o in netkeiba.odds(race_id, t).items()]
