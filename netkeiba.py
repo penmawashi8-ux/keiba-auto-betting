@@ -58,7 +58,7 @@ def _text(html):
 
 
 def parse_race_info(html):
-    info = {'surface': '', 'distance': 0, 'race_class': '', 'start': None}
+    info = {'surface': '', 'distance': 0, 'race_class': '', 'start': None, 'going': ''}
     m = re.search(r'class="RaceData01">(.*?)</div>', html, re.DOTALL)
     if m:
         text = _text(m.group(1))
@@ -66,6 +66,9 @@ def parse_race_info(html):
         if c:
             info['surface'] = {'芝': '芝', 'ダ': 'ダート', '障': '障害'}[c.group(1)]
             info['distance'] = int(c.group(2))
+        g = re.search(r'不良|稍重|稍|不|良|重', text.split('m', 1)[-1])
+        if g:
+            info['going'] = {'稍重': '稍', '不良': '不'}.get(g.group(), g.group())
         t = re.search(r'(\d{1,2}):(\d{2})\s*発走', text)
         if t:
             info['start'] = (int(t.group(1)), int(t.group(2)))
@@ -77,9 +80,9 @@ def parse_race_info(html):
 
 
 def parse_result(html):
-    """単勝・3連複・3連単の払戻（100円あたり）。同着で的中が複数ある場合はすべて返す。"""
+    """単勝・複勝・3連複・3連単の払戻（100円あたり）。同着で的中が複数ある場合はすべて返す。"""
     pays = {}
-    for name, size in (('Tansho', 1), ('Fuku3', 3), ('Tan3', 3)):
+    for name, size in (('Tansho', 1), ('Fukusho', 1), ('Fuku3', 3), ('Tan3', 3)):
         m = re.search(rf'<tr class="{name}">(.*?)</tr>', html, re.DOTALL)
         if not m:
             continue
@@ -91,6 +94,36 @@ def parse_result(html):
         if yen and len(combos) == len(yen):
             pays[name] = dict(zip(combos, yen))
     return pays
+
+
+def parse_horses(html):
+    """結果ページの全馬の成績。取消・除外・中止の馬は rank が数字にならない。"""
+    def find(pattern, text):
+        m = re.search(pattern, text, re.DOTALL)
+        return unicodedata.normalize('NFKC', m.group(1)).strip() if m else ''
+    out = []
+    for row in re.findall(r'<tr[^>]*HorseList[^>]*>.*?</tr>', html, re.DOTALL):
+        if 'JockeyWeight' not in row:   # 同じページにある別表の行
+            continue
+        weight = re.search(r'<td class="Weight">\s*(\d+)?\s*(?:<small>\(([^)]*)\))?', row)
+        out.append({
+            'rank': find(r'<div class="Rank[^"]*">(.*?)</div>', row),
+            'waku': find(r'<td class="Num Waku(\d)', row),
+            'num': find(r'<td class="Num Txt_C">\s*<div>(\d+)</div>', row),
+            'horse_id': find(r'/horse/(\w+)', row),
+            'sex_age': find(r'<span class="Lgt_Txt Txt_C">(.*?)</span>', row),
+            'carried': find(r'<span class="JockeyWeight">(.*?)</span>', row),
+            'jockey_id': find(r'/jockey/(?:result/recent/)?(\w+)', row),
+            'trainer_id': find(r'/trainer/(?:result/recent/)?(\w+)', row),
+            'time': find(r'<span class="RaceTime">(.*?)</span>', row),
+            'popular': find(r'<span class="OddsPeople">(.*?)</span>', row),
+            'odds': find(r'<td class="Odds Txt_R">\s*<span[^>]*>(.*?)</span>', row),
+            'last3f': find(r'<td class="Time[^"]*">\s*([\d.]+)\s*</td>', row),
+            'passage': find(r'<td class="PassageRate">(.*?)</td>', row),
+            'weight': (weight and weight.group(1)) or '',
+            'weight_diff': (weight and weight.group(2)) or '',
+        })
+    return out
 
 
 def race_result(race_id):

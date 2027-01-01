@@ -13,3 +13,4 @@
 | `test_data.py` | データと解析のテスト: `python3 -m unittest test_data` |
 | `ev_model.py` | 3連複の的中確率と期待値の計算を、調整用と採点用に年を分けて検証（結果は `ev_result.txt`） |
 | `test_web.js` | 購入まわりの安全確認: `node test_web.js` |
+| `fetch_horses.py` | 全馬の成績を取得（`horses_<年>.csv.gz`、途中再開可） |
