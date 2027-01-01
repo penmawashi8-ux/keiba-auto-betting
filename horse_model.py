@@ -15,8 +15,16 @@ from scipy.optimize import minimize
 
 import features as F
 
-PARAMS = {'learning_rate': 0.03, 'num_leaves': 31, 'min_data_in_leaf': 200, 'feature_fraction': 0.5,
+# 設定と項目の絞り込みは、2023・2024年の対数損失だけを見て5案から選んだ（回収率では選んでいない）
+PARAMS = {'learning_rate': 0.02, 'num_leaves': 8, 'min_data_in_leaf': 500, 'feature_fraction': 0.5,
           'bagging_fraction': 0.8, 'bagging_freq': 1, 'lambda_l2': 20, 'verbose': -1, 'num_threads': 4}
+
+EXTRA = ['rest', 'dlv', 'ddist', 'runs', 'same_jockey', 'surf', 'lv', 'n', 'age', 'sex', 'distance',
+         'weight_diff', 'waku', 'spd_fit', 'pos_avg']
+
+
+def select(d):
+    return [c for c in F.columns(d) if c.endswith(('_r', '_ae'))] + EXTRA
 
 
 class Races:
@@ -88,14 +96,14 @@ def roi_line(d, name):
 
 def run(final):
     d = F.build()
-    years = sorted(d['year'].unique())
+    years = sorted(int(y) for y in d['year'].unique())
     test = years[-2:] if final else years[-3:-2]
     rest = [y for y in years if y < test[0]]
     fit_y, stop_y, train_y = rest[-1], rest[-2], rest[:-2]
     if not final and len(rest) < 3:
         sys.exit('年数が足りません')
     train_y = train_y[1:] if len(train_y) > 2 else train_y     # 最初の年は過去成績を貯めるだけ
-    cols = F.columns(d)
+    cols = select(d)
     part = lambda ys: Races(d[d['year'].isin(ys)].sort_values(['date', 'race_id', 'num']).reset_index(drop=True))
     tr, st, ft, te = part(train_y), part([stop_y]), part([fit_y]), part(test)
     out = [f'学習{train_y} 早期終了{stop_y} 重み決定{fit_y} 採点{test}',
