@@ -1,10 +1,10 @@
-total: 27639 rows (with meta: 26628)
+total: 31101 rows (with meta: 29970)
 
 ===========================================================================
 [E] Top conditions x YEAR (odds>=3.0, top1 100yen)
 ===========================================================================
 
-  Turf / mile(1201-1600) / Maiden-debut  (total: 179R)
+  Turf / mile(1201-1600) / Maiden-debut  (total: 198R)
       2018                                                            19R  ROI=  73.2%  hit= 21.1%  profit=-510
       2019                                                            16R  ROI= 108.7% ***  hit= 31.2%  profit=+139
       2020                                                            27R  ROI= 108.5% ***  hit= 29.6%  profit=+230
@@ -13,8 +13,9 @@ total: 27639 rows (with meta: 26628)
       2023                                                            23R  ROI= 110.0% ***  hit= 30.4%  profit=+230
       2024                                                            22R  ROI= 155.5% ***  hit= 45.5%  profit=+1,220
       2025                                                            25R  ROI= 114.4% ***  hit= 32.0%  profit=+360
+      2026                                                            19R  ROI= 142.6% ***  hit= 42.1%  profit=+810
 
-  Turf / ultralong(2401~) / 1win  (total: 57R)
+  Turf / ultralong(2401~) / 1win  (total: 67R)
       2018                                                             7R  ROI=  44.3%  hit= 14.3%  profit=-390
       2019                                                             9R  ROI= 120.0% ***  hit= 33.3%  profit=+180
       2020                                                             6R  ROI=  53.3%  hit= 16.7%  profit=-280
@@ -23,15 +24,17 @@ total: 27639 rows (with meta: 26628)
       2023                                                             6R  ROI= 171.7% ***  hit= 50.0%  profit=+430
       2024                                                             8R  ROI= 135.0% ***  hit= 37.5%  profit=+280
       2025                                                             4R  ROI= 110.0% ***  hit= 25.0%  profit=+40
+      2026                                                            10R  ROI=  34.0%  hit= 10.0%  profit=-660
 
-  Turf / ultralong(2401~) / Maiden  (total: 26R)
+  Turf / ultralong(2401~) / Maiden  (total: 29R)
       2020                                                             3R  ROI= 253.3% ***  hit= 66.7%  profit=+460
       2021                                                             3R  ROI= 263.3% ***  hit= 66.7%  profit=+490
       2023                                                             4R  ROI=   0.0%  hit=  0.0%  profit=-400
       2024                                                             4R  ROI=  85.0%  hit= 25.0%  profit=-60
       2025                                                             6R  ROI=  50.0%  hit= 16.7%  profit=-300
+      2026                                                             3R  ROI=   0.0%  hit=  0.0%  profit=-300
 
-  Dirt / middle(1601-2000) / 3win  (total: 143R)
+  Dirt / middle(1601-2000) / 3win  (total: 169R)
       2018                                                             8R  ROI=  41.2%  hit= 12.5%  profit=-470
       2019                                                            11R  ROI= 176.4% ***  hit= 45.5%  profit=+840
       2020                                                            19R  ROI=  37.9%  hit= 10.5%  profit=-1,180
@@ -40,13 +43,14 @@ total: 27639 rows (with meta: 26628)
       2023                                                            18R  ROI=  40.0%  hit= 11.1%  profit=-1,080
       2024                                                            20R  ROI= 110.9% ***  hit= 30.0%  profit=+218
       2025                                                            20R  ROI= 119.5% ***  hit= 35.0%  profit=+390
+      2026                                                            26R  ROI= 128.4% ***  hit= 34.6%  profit=+739
 
   Dirt / long(2001-2400) / 3win  (total: 17R)
       2018                                                             3R  ROI=   0.0%  hit=  0.0%  profit=-300
       2021                                                             5R  ROI=  62.0%  hit= 20.0%  profit=-190
       2022                                                             3R  ROI= 133.3% ***  hit= 33.3%  profit=+100
 
-  Turf / sprint(~1200) / Maiden-debut  (total: 80R)
+  Turf / sprint(~1200) / Maiden-debut  (total: 88R)
       2018                                                             9R  ROI=  93.3%  hit= 22.2%  profit=-60
       2019                                                            10R  ROI=  74.0%  hit= 20.0%  profit=-260
       2020                                                            11R  ROI= 165.5% ***  hit= 45.5%  profit=+720
@@ -55,8 +59,9 @@ total: 27639 rows (with meta: 26628)
       2023                                                            10R  ROI=  73.0%  hit= 20.0%  profit=-270
       2024                                                            13R  ROI= 150.8% ***  hit= 46.2%  profit=+660
       2025                                                             6R  ROI= 110.0% ***  hit= 33.3%  profit=+60
+      2026                                                             8R  ROI=   0.0%  hit=  0.0%  profit=-800
 
-  Dirt / sprint(~1200) / Maiden-debut  (total: 68R)
+  Dirt / sprint(~1200) / Maiden-debut  (total: 72R)
       2018                                                             7R  ROI=  92.9%  hit= 28.6%  profit=-50
       2019                                                             6R  ROI=  50.0%  hit= 16.7%  profit=-300
       2020                                                             8R  ROI=  83.8%  hit= 25.0%  profit=-130
@@ -65,8 +70,9 @@ total: 27639 rows (with meta: 26628)
       2023                                                            14R  ROI= 131.4% ***  hit= 35.7%  profit=+440
       2024                                                             5R  ROI=   0.0%  hit=  0.0%  profit=-500
       2025                                                            10R  ROI= 179.0% ***  hit= 50.0%  profit=+790
+      2026                                                             4R  ROI=  77.5%  hit= 25.0%  profit=-90
 
-  Turf / middle(1601-2000) / 3win  (total: 107R)
+  Turf / middle(1601-2000) / 3win  (total: 118R)
       2018                                                            10R  ROI= 144.9% ***  hit= 40.0%  profit=+449
       2019                                                            12R  ROI= 110.8% ***  hit= 33.3%  profit=+130
       2020                                                             9R  ROI=  71.1%  hit= 22.2%  profit=-260
@@ -75,15 +81,16 @@ total: 27639 rows (with meta: 26628)
       2023                                                            15R  ROI=  69.3%  hit= 20.0%  profit=-460
       2024                                                            13R  ROI= 113.7% ***  hit= 30.8%  profit=+178
       2025                                                            19R  ROI= 110.0% ***  hit= 31.6%  profit=+190
+      2026                                                            11R  ROI=  80.0%  hit= 18.2%  profit=-220
 
-  Turf / long(2001-2400) / 2win  (total: 30R)
+  Turf / long(2001-2400) / 2win  (total: 32R)
       2019                                                             6R  ROI=  50.0%  hit= 16.7%  profit=-300
       2020                                                             4R  ROI= 157.5% ***  hit= 50.0%  profit=+230
       2021                                                             5R  ROI=   0.0%  hit=  0.0%  profit=-500
       2022                                                             5R  ROI= 260.0% ***  hit= 80.0%  profit=+800
       2023                                                             4R  ROI=   0.0%  hit=  0.0%  profit=-400
 
-  Turf / ultralong(2401~) / Open  (total: 50R)
+  Turf / ultralong(2401~) / Open  (total: 57R)
       2018                                                             8R  ROI=  48.8%  hit= 12.5%  profit=-410
       2019                                                             3R  ROI=   0.0%  hit=  0.0%  profit=-300
       2020                                                             5R  ROI= 211.8% ***  hit= 60.0%  profit=+559
@@ -92,177 +99,181 @@ total: 27639 rows (with meta: 26628)
       2023                                                             6R  ROI=  50.0%  hit= 16.7%  profit=-300
       2024                                                             6R  ROI=  58.3%  hit= 16.7%  profit=-250
       2025                                                             9R  ROI= 188.9% ***  hit= 55.6%  profit=+800
+      2026                                                             7R  ROI= 144.3% ***  hit= 42.9%  profit=+310
 
 ===========================================================================
 [F] Top conditions x VENUE (odds>=3.0, top1 100yen)
 ===========================================================================
 
-  Turf / mile(1201-1600) / Maiden-debut  (total: 179R)
-      中京                                                              25R  ROI= 110.8% ***  hit= 32.0%  profit=+269
-      中山                                                              17R  ROI=  85.3%  hit= 23.5%  profit=-250
-      京都                                                              22R  ROI=  79.5%  hit= 22.7%  profit=-450
-      新潟                                                              39R  ROI= 105.1% ***  hit= 28.2%  profit=+200
-      札幌                                                               6R  ROI= 221.7% ***  hit= 66.7%  profit=+730
-      東京                                                              41R  ROI= 132.2% ***  hit= 39.0%  profit=+1,320
-      阪神                                                              29R  ROI= 135.2% ***  hit= 37.9%  profit=+1,020
+  Turf / mile(1201-1600) / Maiden-debut  (total: 198R)
+      中京                                                              26R  ROI= 106.5% ***  hit= 30.8%  profit=+169
+      中山                                                              20R  ROI=  94.5%  hit= 25.0%  profit=-110
+      京都                                                              25R  ROI=  96.4% *  hit= 28.0%  profit=-90
+      新潟                                                              43R  ROI= 110.9% ***  hit= 30.2%  profit=+470
+      札幌                                                               7R  ROI= 234.3% ***  hit= 71.4%  profit=+940
+      東京                                                              44R  ROI= 137.5% ***  hit= 40.9%  profit=+1,650
+      阪神                                                              33R  ROI= 118.8% ***  hit= 33.3%  profit=+620
 
-  Turf / ultralong(2401~) / 1win  (total: 57R)
-      函館                                                               7R  ROI=   0.0%  hit=  0.0%  profit=-700
-      小倉                                                              19R  ROI= 126.8% ***  hit= 36.8%  profit=+510
+  Turf / ultralong(2401~) / 1win  (total: 67R)
+      函館                                                               8R  ROI=  42.5%  hit= 12.5%  profit=-460
+      小倉                                                              22R  ROI= 109.5% ***  hit= 31.8%  profit=+210
       札幌                                                               8R  ROI=  88.8%  hit= 25.0%  profit=-90
-      福島                                                              19R  ROI= 131.1% ***  hit= 36.8%  profit=+590
+      福島                                                              24R  ROI= 103.8% **  hit= 29.2%  profit=+90
 
-  Turf / ultralong(2401~) / Maiden  (total: 26R)
-      函館                                                               5R  ROI= 138.0% ***  hit= 40.0%  profit=+190
+  Turf / ultralong(2401~) / Maiden  (total: 29R)
+      函館                                                               7R  ROI=  98.6% *  hit= 28.6%  profit=-10
       札幌                                                               9R  ROI=  74.4%  hit= 22.2%  profit=-230
-      福島                                                               9R  ROI= 162.2% ***  hit= 44.4%  profit=+560
+      福島                                                              10R  ROI= 146.0% ***  hit= 40.0%  profit=+460
 
-  Dirt / middle(1601-2000) / 3win  (total: 143R)
+  Dirt / middle(1601-2000) / 3win  (total: 169R)
       中京                                                              21R  ROI=  73.2%  hit= 19.0%  profit=-562
-      中山                                                              30R  ROI=  32.7%  hit= 10.0%  profit=-2,020
-      京都                                                              18R  ROI= 108.3% ***  hit= 27.8%  profit=+150
-      小倉                                                              18R  ROI=  57.8%  hit= 16.7%  profit=-760
-      新潟                                                              11R  ROI= 160.9% ***  hit= 45.5%  profit=+670
-      札幌                                                               9R  ROI=  75.6%  hit= 22.2%  profit=-220
-      福島                                                               7R  ROI=  47.1%  hit= 14.3%  profit=-370
-      阪神                                                              29R  ROI= 102.7% **  hit= 27.6%  profit=+79
+      中山                                                              36R  ROI=  47.8%  hit= 13.9%  profit=-1,880
+      京都                                                              23R  ROI=  84.8%  hit= 21.7%  profit=-350
+      小倉                                                              22R  ROI=  68.6%  hit= 18.2%  profit=-690
+      新潟                                                              14R  ROI= 156.4% ***  hit= 42.9%  profit=+790
+      札幌                                                              10R  ROI= 108.9% ***  hit= 30.0%  profit=+89
+      福島                                                               9R  ROI=  73.3%  hit= 22.2%  profit=-240
+      阪神                                                              34R  ROI= 116.1% ***  hit= 32.4%  profit=+549
 
   Dirt / long(2001-2400) / 3win  (total: 17R)
       東京                                                              17R  ROI= 101.2% **  hit= 29.4%  profit=+20
 
-  Turf / sprint(~1200) / Maiden-debut  (total: 80R)
-      中山                                                              13R  ROI= 169.2% ***  hit= 46.2%  profit=+900
-      函館                                                              15R  ROI=  94.0%  hit= 26.7%  profit=-90
+  Turf / sprint(~1200) / Maiden-debut  (total: 88R)
+      中山                                                              14R  ROI= 157.1% ***  hit= 42.9%  profit=+800
+      京都                                                               5R  ROI=  64.0%  hit= 20.0%  profit=-180
+      函館                                                              17R  ROI=  82.9%  hit= 23.5%  profit=-290
       小倉                                                              22R  ROI=  74.5%  hit= 22.7%  profit=-560
-      福島                                                              16R  ROI= 176.2% ***  hit= 50.0%  profit=+1,219
+      福島                                                              18R  ROI= 156.6% ***  hit= 44.4%  profit=+1,019
+      阪神                                                               5R  ROI=  84.0%  hit= 20.0%  profit=-80
 
-  Dirt / sprint(~1200) / Maiden-debut  (total: 68R)
+  Dirt / sprint(~1200) / Maiden-debut  (total: 72R)
       中京                                                               6R  ROI=  51.7%  hit= 16.7%  profit=-290
-      中山                                                              31R  ROI=  76.1%  hit= 22.6%  profit=-740
-      京都                                                               5R  ROI= 130.0% ***  hit= 40.0%  profit=+150
-      新潟                                                              12R  ROI= 130.0% ***  hit= 33.3%  profit=+360
+      中山                                                              32R  ROI=  73.8%  hit= 21.9%  profit=-840
+      京都                                                               6R  ROI= 160.0% ***  hit= 50.0%  profit=+360
+      新潟                                                              13R  ROI= 120.0% ***  hit= 30.8%  profit=+260
       阪神                                                               8R  ROI=  97.4% *  hit= 25.0%  profit=-21
 
-  Turf / middle(1601-2000) / 3win  (total: 107R)
+  Turf / middle(1601-2000) / 3win  (total: 118R)
       中京                                                               7R  ROI= 104.3% **  hit= 28.6%  profit=+30
-      中山                                                              16R  ROI=  65.0%  hit= 18.8%  profit=-560
-      京都                                                               9R  ROI= 133.2% ***  hit= 33.3%  profit=+299
-      函館                                                               7R  ROI=  97.1% *  hit= 28.6%  profit=-20
-      小倉                                                               9R  ROI= 143.3% ***  hit= 44.4%  profit=+390
-      新潟                                                               6R  ROI= 150.0% ***  hit= 50.0%  profit=+300
-      札幌                                                               9R  ROI=  37.8%  hit= 11.1%  profit=-560
-      東京                                                              19R  ROI= 132.1% ***  hit= 36.8%  profit=+609
+      中山                                                              18R  ROI=  57.8%  hit= 16.7%  profit=-760
+      京都                                                              10R  ROI= 119.9% ***  hit= 30.0%  profit=+199
+      函館                                                               8R  ROI=  85.0%  hit= 25.0%  profit=-120
+      小倉                                                              10R  ROI= 129.0% ***  hit= 40.0%  profit=+290
+      新潟                                                               7R  ROI= 128.6% ***  hit= 42.9%  profit=+200
+      札幌                                                              11R  ROI=  30.9%  hit=  9.1%  profit=-760
+      東京                                                              21R  ROI= 161.4% ***  hit= 42.9%  profit=+1,289
+      福島                                                               5R  ROI=   0.0%  hit=  0.0%  profit=-500
       阪神                                                              21R  ROI= 102.3% **  hit= 28.6%  profit=+49
 
-  Turf / long(2001-2400) / 2win  (total: 30R)
-      中京                                                               6R  ROI=  50.0%  hit= 16.7%  profit=-300
-      京都                                                               8R  ROI= 123.8% ***  hit= 37.5%  profit=+190
+  Turf / long(2001-2400) / 2win  (total: 32R)
+      中京                                                               7R  ROI=  42.9%  hit= 14.3%  profit=-400
+      京都                                                               9R  ROI= 144.4% ***  hit= 44.4%  profit=+400
       東京                                                               6R  ROI= 100.0% **  hit= 33.3%  profit=+0
       阪神                                                               6R  ROI= 166.7% ***  hit= 50.0%  profit=+400
 
-  Turf / ultralong(2401~) / Open  (total: 50R)
-      中山                                                              11R  ROI=  66.4%  hit= 18.2%  profit=-370
+  Turf / ultralong(2401~) / Open  (total: 57R)
+      中山                                                              13R  ROI=  86.9%  hit= 23.1%  profit=-170
       京都                                                               5R  ROI= 200.0% ***  hit= 60.0%  profit=+500
-      札幌                                                              11R  ROI=  60.9%  hit= 18.2%  profit=-430
-      東京                                                              14R  ROI=  99.2% *  hit= 28.6%  profit=-11
-      阪神                                                               6R  ROI=   0.0%  hit=  0.0%  profit=-600
+      札幌                                                              12R  ROI=  55.8%  hit= 16.7%  profit=-530
+      東京                                                              17R  ROI=  99.4% *  hit= 29.4%  profit=-11
+      阪神                                                               7R  ROI=  44.3%  hit= 14.3%  profit=-390
 
 ===========================================================================
 [G] 4-way combo x odds>=3.0 (>=20R, sorted by ROI, top30)
 ===========================================================================
-  函館 / Dirt / sprint(~1200) / Maiden                                  21R  ROI= 145.7% ***  hit= 42.9%  profit=+960
-  阪神 / Dirt / sprint(~1200) / 2win                                    28R  ROI= 145.3% ***  hit= 39.3%  profit=+1,268
-  新潟 / Turf / mile(1201-1600) / Open                                  28R  ROI= 138.5% ***  hit= 35.7%  profit=+1,079
-  阪神 / Turf / mile(1201-1600) / Maiden-debut                          29R  ROI= 135.2% ***  hit= 37.9%  profit=+1,020
-  中京 / Turf / long(2001-2400) / 1win                                  20R  ROI= 134.5% ***  hit= 40.0%  profit=+690
-  東京 / Turf / mile(1201-1600) / Maiden-debut                          41R  ROI= 132.2% ***  hit= 39.0%  profit=+1,320
-  東京 / Turf / mile(1201-1600) / Maiden                                51R  ROI= 132.1% ***  hit= 37.3%  profit=+1,639
-  小倉 / Dirt / middle(1601-2000) / 2win                                33R  ROI= 123.9% ***  hit= 36.4%  profit=+790
-  阪神 / Turf / mile(1201-1600) / 2win                                  24R  ROI= 123.8% ***  hit= 37.5%  profit=+570
-  阪神 / Dirt / middle(1601-2000) / 2win                                57R  ROI= 123.0% ***  hit= 35.1%  profit=+1,310
-  札幌 / Dirt / middle(1601-2000) / 1win                                39R  ROI= 118.2% ***  hit= 33.3%  profit=+710
-  東京 / Turf / middle(1601-2000) / 1win                                26R  ROI= 115.8% ***  hit= 34.6%  profit=+410
-  函館 / Turf / sprint(~1200) / 2win                                    25R  ROI= 114.4% ***  hit= 32.0%  profit=+359
-  中京 / Turf / middle(1601-2000) / Maiden                              36R  ROI= 111.1% ***  hit= 33.3%  profit=+400
-  中京 / Turf / mile(1201-1600) / Maiden-debut                          25R  ROI= 110.8% ***  hit= 32.0%  profit=+269
-  中京 / Turf / middle(1601-2000) / 1win                                22R  ROI= 109.5% ***  hit= 31.8%  profit=+209
-  阪神 / Turf / mile(1201-1600) / Open                                  54R  ROI= 108.7% ***  hit= 31.5%  profit=+470
-  新潟 / Turf / sprint(~1200) / 2win                                    25R  ROI= 108.0% ***  hit= 28.0%  profit=+199
-  中京 / Dirt / sprint(~1200) / Maiden                                  30R  ROI= 107.6% ***  hit= 30.0%  profit=+229
-  小倉 / Dirt / sprint(~1200) / 1win                                    43R  ROI= 107.4% ***  hit= 30.2%  profit=+320
-  新潟 / Turf / mile(1201-1600) / Maiden-debut                          39R  ROI= 105.1% ***  hit= 28.2%  profit=+200
-  中京 / Dirt / middle(1601-2000) / 1win                                93R  ROI= 103.9% **  hit= 30.1%  profit=+360
-  函館 / Turf / middle(1601-2000) / Maiden                              35R  ROI= 103.4% **  hit= 31.4%  profit=+120
-  新潟 / Dirt / sprint(~1200) / 1win                                    83R  ROI= 102.9% **  hit= 28.9%  profit=+239
-  阪神 / Dirt / middle(1601-2000) / 3win                                29R  ROI= 102.7% **  hit= 27.6%  profit=+79
+  中山 / Turf / sprint(~1200) / Open                                    21R  ROI= 167.6% ***  hit= 42.9%  profit=+1,419
+  東京 / Turf / middle(1601-2000) / 3win                                21R  ROI= 161.4% ***  hit= 42.9%  profit=+1,289
+  函館 / Dirt / sprint(~1200) / Maiden                                  22R  ROI= 153.2% ***  hit= 45.5%  profit=+1,170
+  新潟 / Turf / mile(1201-1600) / Open                                  30R  ROI= 145.3% ***  hit= 36.7%  profit=+1,359
+  中京 / Turf / long(2001-2400) / 1win                                  22R  ROI= 138.2% ***  hit= 40.9%  profit=+840
+  東京 / Turf / mile(1201-1600) / Maiden-debut                          44R  ROI= 137.5% ***  hit= 40.9%  profit=+1,650
+  東京 / Turf / mile(1201-1600) / Maiden                                55R  ROI= 130.0% ***  hit= 36.4%  profit=+1,648
+  阪神 / Dirt / sprint(~1200) / 2win                                    32R  ROI= 127.1% ***  hit= 34.4%  profit=+868
+  阪神 / Dirt / middle(1601-2000) / 2win                                62R  ROI= 123.5% ***  hit= 35.5%  profit=+1,460
+  阪神 / Turf / middle(1601-2000) / 1win                                22R  ROI= 122.7% ***  hit= 36.4%  profit=+500
+  阪神 / Turf / mile(1201-1600) / 2win                                  28R  ROI= 119.6% ***  hit= 35.7%  profit=+550
+  阪神 / Turf / mile(1201-1600) / Maiden-debut                          33R  ROI= 118.8% ***  hit= 33.3%  profit=+620
+  阪神 / Dirt / middle(1601-2000) / 3win                                34R  ROI= 116.1% ***  hit= 32.4%  profit=+549
+  函館 / Turf / sprint(~1200) / 2win                                    28R  ROI= 116.0% ***  hit= 32.1%  profit=+449
+  阪神 / Dirt / middle(1601-2000) / Open                                21R  ROI= 115.7% ***  hit= 33.3%  profit=+330
+  中山 / Dirt / long(2001-2400) / 2win                                  21R  ROI= 115.2% ***  hit= 33.3%  profit=+319
+  小倉 / Dirt / middle(1601-2000) / 2win                                39R  ROI= 112.8% ***  hit= 33.3%  profit=+500
+  札幌 / Dirt / middle(1601-2000) / 1win                                44R  ROI= 111.6% ***  hit= 31.8%  profit=+510
+  東京 / Turf / middle(1601-2000) / 1win                                27R  ROI= 111.5% ***  hit= 33.3%  profit=+310
+  新潟 / Turf / mile(1201-1600) / Maiden-debut                          43R  ROI= 110.9% ***  hit= 30.2%  profit=+470
+  中京 / Turf / middle(1601-2000) / Maiden                              39R  ROI= 110.8% ***  hit= 33.3%  profit=+420
+  小倉 / Turf / ultralong(2401~) / 1win                                 22R  ROI= 109.5% ***  hit= 31.8%  profit=+210
+  中京 / Dirt / middle(1601-2000) / 1win                               102R  ROI= 107.6% ***  hit= 31.4%  profit=+780
+  新潟 / Turf / sprint(~1200) / 2win                                    28R  ROI= 107.1% ***  hit= 28.6%  profit=+199
+  中京 / Turf / mile(1201-1600) / Maiden-debut                          26R  ROI= 106.5% ***  hit= 30.8%  profit=+169
+  阪神 / Turf / mile(1201-1600) / Open                                  60R  ROI= 104.8% **  hit= 30.0%  profit=+290
+  京都 / Turf / middle(1601-2000) / Maiden-debut                        20R  ROI= 104.0% **  hit= 30.0%  profit=+80
+  福島 / Turf / ultralong(2401~) / 1win                                 24R  ROI= 103.8% **  hit= 29.2%  profit=+90
+  新潟 / Dirt / sprint(~1200) / 1win                                    93R  ROI= 103.3% **  hit= 29.0%  profit=+309
   阪神 / Turf / middle(1601-2000) / 3win                                21R  ROI= 102.3% **  hit= 28.6%  profit=+49
-  阪神 / Dirt / sprint(~1200) / 1win                                    40R  ROI= 100.8% **  hit= 30.0%  profit=+30
-  中京 / Turf / mile(1201-1600) / Maiden                                58R  ROI=  99.8% *  hit= 27.6%  profit=-11
-  福島 / Turf / middle(1601-2000) / Maiden-debut                        21R  ROI=  98.0% *  hit= 28.6%  profit=-41
-  中山 / Turf / sprint(~1200) / 2win                                    29R  ROI=  96.6% *  hit= 27.6%  profit=-100
 
 ===========================================================================
 [H] Year stability of top 4-way+odds>=3.0 conditions (sorted by min-year ROI)
 ===========================================================================
 
-  阪神 / Turf / mile(1201-1600) / Maiden-debut  (29R  avg=144.5%  min=100.0%)
-    2019:103%  2020:172%  2022:186%  2023:100%  2025:162%
+  東京 / Turf / middle(1601-2000) / 3win  (21R  avg=174.1%  min=100.0%)
+    2018:253%  2019:100%  2021:110%  2025:233%
 
-  中山 / Turf / sprint(~1200) / 2win  (29R  avg=112.8%  min=80.0%)
-    2019:170%  2020:85%  2022:80%  2023:109%  2024:110%  2025:123%
+  東京 / Turf / mile(1201-1600) / Maiden-debut  (44R  avg=141.9%  min=77.5%)
+    2018:138%  2019:85%  2020:78%  2021:131%  2022:152%  2023:124%  2024:252%  2025:107%  2026:210%
 
-  東京 / Turf / mile(1201-1600) / Maiden-debut  (41R  avg=133.4%  min=77.5%)
-    2018:138%  2019:85%  2020:78%  2021:131%  2022:152%  2023:124%  2024:252%  2025:107%
+  阪神 / Turf / middle(1601-2000) / 1win  (22R  avg=125.4%  min=75.0%)
+    2019:150%  2021:107%  2023:75%  2026:170%
 
-  中京 / Turf / mile(1201-1600) / Maiden-debut  (25R  avg=127.0%  min=64.0%)
+  中京 / Turf / mile(1201-1600) / Maiden-debut  (26R  avg=127.0%  min=64.0%)
     2018:64%  2022:107%  2023:188%  2024:70%  2025:207%
 
-  阪神 / Dirt / sprint(~1200) / 2win  (28R  avg=151.0%  min=60.0%)
-    2019:124%  2020:60%  2021:128%  2022:285%  2025:158%
+  阪神 / Dirt / middle(1601-2000) / 3win  (34R  avg=149.9%  min=56.7%)
+    2020:57%  2021:82%  2022:65%  2024:250%  2025:252%  2026:194%
 
-  阪神 / Dirt / middle(1601-2000) / 3win  (29R  avg=141.1%  min=56.7%)
-    2020:57%  2021:82%  2022:65%  2024:250%  2025:252%
+  小倉 / Dirt / middle(1601-2000) / 2win  (39R  avg=103.7%  min=51.7%)
+    2019:155%  2021:53%  2022:103%  2023:75%  2024:164%  2025:124%  2026:52%
 
-  小倉 / Dirt / middle(1601-2000) / 2win  (33R  avg=112.4%  min=52.9%)
-    2019:155%  2021:53%  2022:103%  2023:75%  2024:164%  2025:124%
+  札幌 / Dirt / middle(1601-2000) / 1win  (44R  avg=129.9%  min=50.0%)
+    2018:113%  2019:247%  2020:70%  2021:185%  2022:50%  2023:247%  2024:113%  2025:84%  2026:60%
 
-  札幌 / Dirt / middle(1601-2000) / 1win  (39R  avg=138.6%  min=50.0%)
-    2018:113%  2019:247%  2020:70%  2021:185%  2022:50%  2023:247%  2024:113%  2025:84%
+  新潟 / Dirt / sprint(~1200) / 1win  (93R  avg=106.4%  min=46.7%)
+    2018:85%  2019:89%  2020:47%  2021:111%  2022:244%  2023:127%  2024:83%  2025:65%  2026:107%
 
-  新潟 / Dirt / sprint(~1200) / 1win  (83R  avg=106.3%  min=46.7%)
-    2018:85%  2019:89%  2020:47%  2021:111%  2022:244%  2023:127%  2024:83%  2025:65%
+  中京 / Dirt / middle(1601-2000) / 1win  (102R  avg=114.3%  min=26.9%)
+    2018:78%  2019:175%  2020:153%  2021:91%  2022:158%  2023:27%  2024:86%  2025:115%  2026:147%
 
-  中京 / Dirt / middle(1601-2000) / 1win  (93R  avg=110.3%  min=26.9%)
-    2018:78%  2019:175%  2020:153%  2021:91%  2022:158%  2023:27%  2024:86%  2025:115%
-
-  函館 / Dirt / sprint(~1200) / Maiden  (21R  avg=152.3%  min=0.0%)
+  函館 / Dirt / sprint(~1200) / Maiden  (22R  avg=152.3%  min=0.0%)
     2020:0%  2021:220%  2023:66%  2024:323%
 
-  新潟 / Turf / mile(1201-1600) / Open  (28R  avg=143.9%  min=0.0%)
+  新潟 / Turf / mile(1201-1600) / Open  (30R  avg=143.9%  min=0.0%)
     2018:310%  2019:127%  2020:74%  2022:110%  2023:240%  2024:0%  2025:147%
 
-  阪神 / Turf / mile(1201-1600) / 2win  (24R  avg=141.7%  min=0.0%)
-    2019:0%  2020:88%  2021:136%  2022:310%  2025:175%
+  中山 / Dirt / long(2001-2400) / 2win  (21R  avg=138.3%  min=0.0%)
+    2018:203%  2024:130%  2025:220%  2026:0%
 
-  東京 / Turf / middle(1601-2000) / 1win  (26R  avg=134.9%  min=0.0%)
+  東京 / Turf / middle(1601-2000) / 1win  (27R  avg=134.9%  min=0.0%)
     2018:107%  2019:178%  2020:217%  2021:0%  2022:85%  2025:223%
 
-  函館 / Turf / sprint(~1200) / 2win  (25R  avg=133.6%  min=0.0%)
-    2019:383%  2020:52%  2021:240%  2022:0%  2023:0%  2024:127%
+  阪神 / Turf / mile(1201-1600) / 2win  (28R  avg=133.9%  min=0.0%)
+    2019:0%  2020:88%  2021:136%  2022:310%  2025:175%  2026:95%
 
-  阪神 / Dirt / middle(1601-2000) / 2win  (57R  avg=128.1%  min=0.0%)
-    2018:0%  2019:72%  2020:104%  2021:139%  2022:139%  2023:226%  2024:217%  2025:128%
+  函館 / Turf / sprint(~1200) / 2win  (28R  avg=133.0%  min=0.0%)
+    2019:383%  2020:52%  2021:240%  2022:0%  2023:0%  2024:127%  2026:130%
 
-  小倉 / Dirt / sprint(~1200) / 1win  (43R  avg=125.6%  min=0.0%)
-    2018:89%  2019:119%  2020:73%  2021:0%  2022:265%  2023:280%  2025:53%
+  京都 / Turf / middle(1601-2000) / Maiden-debut  (20R  avg=128.5%  min=0.0%)
+    2018:0%  2019:240%  2023:227%  2024:47%
 
-  東京 / Turf / mile(1201-1600) / Maiden  (51R  avg=124.9%  min=0.0%)
-    2018:131%  2019:209%  2020:62%  2021:100%  2022:196%  2023:223%  2024:0%  2025:78%
+  阪神 / Dirt / middle(1601-2000) / 2win  (62R  avg=128.3%  min=0.0%)
+    2018:0%  2019:72%  2020:104%  2021:139%  2022:139%  2023:226%  2024:217%  2025:128%  2026:130%
 
-  新潟 / Turf / sprint(~1200) / 2win  (25R  avg=124.8%  min=0.0%)
-    2019:0%  2020:295%  2021:192%  2023:136%  2024:0%
+  阪神 / Dirt / sprint(~1200) / 2win  (32R  avg=125.8%  min=0.0%)
+    2019:124%  2020:60%  2021:128%  2022:285%  2025:158%  2026:0%
 
-  阪神 / Turf / mile(1201-1600) / Open  (54R  avg=114.8%  min=0.0%)
-    2018:184%  2019:122%  2020:89%  2021:113%  2022:111%  2023:80%  2024:220%  2025:0%
+  東京 / Turf / mile(1201-1600) / Maiden  (55R  avg=122.4%  min=0.0%)
+    2018:131%  2019:209%  2020:62%  2021:100%  2022:196%  2023:223%  2024:0%  2025:78%  2026:102%
+
+  新潟 / Turf / sprint(~1200) / 2win  (28R  avg=120.6%  min=0.0%)
+    2019:0%  2020:295%  2021:192%  2023:136%  2024:0%  2026:100%
 
 * = >=95%  ** = >=100%  *** = >=105%
