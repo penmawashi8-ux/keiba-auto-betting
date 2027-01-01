@@ -17,7 +17,7 @@
 | `trio_model.py` | 勝率モデルを3連複に使えるかの検証。結果は `trio_result.txt` |
 | `rule_search.py` | 本命のオッズ帯×買い目の人気の総当たり。結果は `rule_result.txt` |
 | `fetch_odds_all.py` | 2024年以降の全券種の確定オッズを `cache/odds/` に取得（途中再開可） |
-| `ticket_scores.py` / `ticket_model.py` | 全券種の買い目ごとの期待値モデル（`--final` で2025〜2026年を採点） |
+| `ticket_scores.py` / `ticket_model.py` | 全券種の買い目ごとの期待値モデル（`--final` で2025〜2026年を採点、結果は `ticket_result.txt`。決めておいた3連複の基準は不合格） |
 | `test_features.py` | 特徴量に未来の情報が混ざっていないことの確認 |
 | `test_web.js` | 購入まわりの安全確認: `node test_web.js` |
 | `fetch_horses.py` | 全馬の成績を取得し `horses_<年>.csv.gz` を作る（途中再開可） |
