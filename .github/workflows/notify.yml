@@ -1,9 +1,7 @@
 name: notify
 
 on:
-  schedule:
-    # 土日 JST 9:00-17:00 = UTC 0:00-8:00, 5分おき
-    - cron: '*/5 0-8 * * 0,6'
+  # Discord通知と自動購入は現在使っていないため、定期実行は停止中（手動実行のみ）
   workflow_dispatch:
 
 jobs:
