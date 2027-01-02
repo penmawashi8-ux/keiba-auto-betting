@@ -82,10 +82,10 @@ class Schedule(unittest.TestCase):
         day = '20270104'
         starts = [P.at(day, (9, 50)) + dt.timedelta(minutes=15 * i) for i in range(8)]
         starts += [P.at(day, (12, 10)) + dt.timedelta(minutes=15 * i) for i in range(18)]
-        for m in range(60, 15 * 60, 7):
+        for m in range(-6 * 60, 15 * 60, 7):
             t, seen = P.at(day, (0, 0)) + dt.timedelta(minutes=m), set()
             first = t
-            for _ in range(5):
+            for _ in range(7):
                 stop, more = P.end_time(t, day, starts)
                 self.assertLess(stop - t, dt.timedelta(hours=5, minutes=50))
                 if stop > P.at(day, P.MORNING):
@@ -95,6 +95,24 @@ class Schedule(unittest.TestCase):
                 t = stop + dt.timedelta(minutes=1)
             self.assertFalse(more)
             self.assertEqual(seen, {s for s in starts if s > first + dt.timedelta(minutes=6)}, first)
+
+
+class Target(unittest.TestCase):
+    def pick(self, t, done=()):
+        lists = {'20270104': [{'race_id': 'a', 'start': (9, 50), 'jump': False}, {'race_id': 'b', 'start': (16, 25), 'jump': False}],
+                 '20270105': [{'race_id': 'c', 'start': (9, 50), 'jump': False}]}
+        with mock.patch.object(P, 'race_list', lambda d: lists.get(d, [])), \
+                mock.patch.object(P, 'read', lambda p: [{'race_id': r} for r in done]):
+            return P.target(t)[0]
+
+    def test_waits_from_the_evening_before(self):
+        self.assertIsNone(self.pick(P.at('20270103', (17, 59))))
+        self.assertEqual(self.pick(P.at('20270103', (18, 0))), '20270104')
+        self.assertEqual(self.pick(P.at('20270104', (0, 5))), '20270104')
+        self.assertEqual(self.pick(P.at('20270104', (12, 0)), 'a'), '20270104')
+        self.assertIsNone(self.pick(P.at('20270104', (17, 0)), 'ab'))
+        self.assertEqual(self.pick(P.at('20270104', (21, 0)), 'ab'), '20270105')
+        self.assertIsNone(self.pick(P.at('20270105', (21, 0))))
 
 
 class Settle(unittest.TestCase):

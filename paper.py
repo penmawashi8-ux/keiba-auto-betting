@@ -31,6 +31,7 @@ LEAD, GIVE_UP = 300, 60             # 発走の何秒前に記録を始め、何
 MAX_AGE = 300                       # これより古いオッズは使わない（秒）
 JOB_LIMIT = 340 * 60                # Actionsの上限6時間より前に次の実行へ引き継ぐ
 MORNING = (6, 50)                   # 早く起動した実行はこの時刻に引き継ぐ（ここからなら昼休みまで届く）
+EVENING = (18, 0)                   # この時刻以降に起動した実行は、翌日の開催を待つ
 RECORD_EV, MAIN_EV, GOAL_HITS = 1.0, 1.1, 160
 TYPES = {'win': 1, 'quinella': 4, 'exacta': 6, 'trio': 7, 'trifecta': 8}
 RACE_COLS = ['race_id', 'start', 'recorded_at', 'odds_time', 'status', 'runners', 'bets', 'main_bets']
@@ -206,13 +207,28 @@ def handoff():
     print('次の実行へ引き継ぎます', flush=True)
 
 
+def target(t):
+    """(記録する開催日, そのレース)。今日の残りが無く EVENING を過ぎていれば、明日の開催を待つ。
+
+    GitHubの定期実行は3〜6時間、ひどい日は半日以上遅れる。前日の夜から待てば、
+    その間に一度でも起動した時点で翌日の全レースに届く。
+    """
+    days = [t] + ([t + dt.timedelta(days=1)] if (t.hour, t.minute) >= EVENING else [])
+    for d in days:
+        day = d.strftime('%Y%m%d')
+        races = [r for r in race_list(day) if not r['jump']]
+        done = {r['race_id'] for r in read(f'paper/races/{day}.csv')}
+        if races and t < at(day, races[-1]['start']) and any(r['race_id'] not in done for r in races):
+            return day, races
+    return None, []
+
+
 def run():
     started = now()
-    day = started.strftime('%Y%m%d')
-    settle(day)
-    races = [r for r in race_list(day) if not r['jump']]
-    if not races:
-        print('今日は開催がありません')
+    day, races = target(started)
+    settle(day or started.strftime('%Y%m%d'))
+    if not day:
+        print('記録するレースはありません')
         return
     stop, more = end_time(started, day, [at(day, r['start']) for r in races])
     print(f'{day} {len(races)}レース 終了予定{stop:%H:%M} 引き継ぎ{more}', flush=True)
@@ -393,15 +409,12 @@ def summary():
 
 def check():
     """Actionsで重い準備をする前に、することがあるかだけを調べる。"""
-    day = now().strftime('%Y%m%d')
-    races = race_list(day)
-    late = bool(races) and now() > at(day, races[-1]['start']) + dt.timedelta(minutes=25)
-    done = {r['race_id'] for r in read(f'paper/races/{day}.csv')}
-    left = [r for r in races if not r['jump'] and r['race_id'] not in done]
+    today = now().strftime('%Y%m%d')
+    day, races = target(now())
     unsettled = [f for f in glob.glob('paper/races/*.csv')
-                 if os.path.basename(f)[:8] < day and not os.path.exists(f'paper/results/{os.path.basename(f)[:8]}.csv.gz')]
-    work = bool(left and not late) or bool(unsettled)
-    print(f'{day} 開催{len(races)}レース 残り{len(left)} 作業{work}')
+                 if os.path.basename(f)[:8] < today and not os.path.exists(f'paper/results/{os.path.basename(f)[:8]}.csv.gz')]
+    work = bool(day or unsettled)
+    print(f'記録する開催日 {day} {len(races)}レース 未照合{len(unsettled)}日 作業{work}')
     if os.environ.get('GITHUB_OUTPUT'):
         open(os.environ['GITHUB_OUTPUT'], 'a').write(f'work={str(work).lower()}\n')
 
