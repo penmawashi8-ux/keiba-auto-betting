@@ -10,20 +10,27 @@ import pandas as pd
 import features as F
 
 
-def add(raw, d):
-    """raw=F.load() の全出走馬、d=F.build() の結果。d に列を足して返す。"""
+def new_state():
+    return {'elo': defaultdict(float), 'cnt': defaultdict(int), 'surf': defaultdict(float),
+            'past': defaultdict(lambda: deque(maxlen=6)), 'people': defaultdict(float),
+            'rest': defaultdict(lambda: [0.0, 0.0])}
+
+
+def add(raw, d, state=None, update=True):
+    """raw=F.load() の全出走馬、d=F.build() の結果。d に列を足して返す。
+
+    state はそれまでの集計。update=True なら日ごとに結果を加えていく。
+    """
+    state = new_state() if state is None else state
     raw = raw.copy()
     g = raw.groupby('race_id')
     raw['behind'] = (raw['sec'] - g['sec'].transform('min')) / raw['distance'] * 1600
     raw['r3'] = g['last3f'].rank()
     raw['front'] = (raw['first_pos'] - 1) / (raw['n'] - 1).clip(lower=1)
     R = list(raw.itertuples(index=False))
-    elo = defaultdict(float)            # 実力指数（対戦相手の強さを反映）
-    cnt = defaultdict(int)
-    surf = defaultdict(float)
-    past = defaultdict(lambda: deque(maxlen=6))
-    people = defaultdict(float)         # 騎手・調教師の「市場の期待以上に上位へ来たか」（新しい結果を重く）
-    rest = defaultdict(lambda: [0.0, 0.0])
+    elo = state['elo']                  # 実力指数（対戦相手の強さを反映）
+    cnt, surf, past, rest = state['cnt'], state['surf'], state['past'], state['rest']
+    people = state['people']            # 騎手・調教師の「市場の期待以上に上位へ来たか」（新しい結果を重く）
     out = [None] * len(R)
     for _, idx in raw.groupby('date', sort=True).indices.items():
         races = defaultdict(list)
@@ -62,7 +69,7 @@ def add(raw, d):
                 f['lead'] = lead
                 f['pace_fit'] = (f['style'] - .5) * lead
                 f['elo_r'], f['elo_top'] = x - e.mean(), x - e.max()
-        for ids in races.values():
+        for ids in races.values() if update else ():
             n = len(ids)
             if n < 2:
                 continue

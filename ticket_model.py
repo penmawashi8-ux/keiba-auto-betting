@@ -66,9 +66,24 @@ def race(path):
     with gzip.open(path, 'rt') as f:
         o = json.load(f)
     nums = [int(x) for x in g['num']]
-    n = len(nums)
-    if n < 5:
+    if len(nums) < 5:
         return None
+    X = inputs(nums, g['market'].values, g['s'].values, o)
+    pos = {h: i for i, h in enumerate(nums)}
+    t3 = [pos[h] for h in top]
+    hit = {'quinella': tuple(sorted(t3[:2])), 'exacta': tuple(t3[:2]), 'trio': tuple(sorted(t3)), 'trifecta': tuple(t3)}
+    out = {}
+    for k, (ix, x, odds) in X.items():
+        y = np.all([a == h for a, h in zip(ix, hit[k])], axis=0)
+        if y.sum() != 1:
+            return None
+        out[k] = (x.astype('f4'), odds.astype('f4'), int(np.argmax(y)))
+    return rid, g['date'].iloc[0], float(g['odds'].min()), out
+
+
+def inputs(nums, w, s, o):
+    """馬番・単勝の市場確率・勝率補正値・各券種のオッズから、{券種: (買い目の位置, 入力, オッズ)} を作る。"""
+    n = len(nums)
     pos = {h: i for i, h in enumerate(nums)}
     T = {k: table(o[k], m, pos, n, k in ('exacta', 'trifecta'))
          for k, m in (('quinella', 2), ('exacta', 2), ('trio', 3), ('trifecta', 3))}
@@ -76,9 +91,8 @@ def race(path):
     for k in Q:
         div = {'quinella': 2, 'trio': 6}.get(k, 1)
         Q[k] = Q[k] / Q[k].sum() * div
-    w = g['market'].values
     base = views(harville3(w / w.sum()))
-    m = w * np.exp(.75 * g['s'].values)
+    m = w * np.exp(.75 * s)
     mod = views(harville3(m / m.sum()))
     tri = views(Q['trifecta'])
     trio_q = Q['trio'].sum(2)                       # その2頭が3着以内に入る確率
@@ -89,8 +103,6 @@ def race(path):
     ii, jj = np.where(~np.eye(n, dtype=bool))
     a, b, c = np.where(T['trifecta'] > 0)
     idx = {'quinella': tuple(ij), 'exacta': (ii, jj), 'trio': tuple(ijk), 'trifecta': (a, b, c)}
-    t3 = [pos[h] for h in top]
-    hit = {'quinella': tuple(sorted(t3[:2])), 'exacta': tuple(t3[:2]), 'trio': tuple(sorted(t3)), 'trifecta': tuple(t3)}
     out = {}
     for k, ix in idx.items():
         ok = T[k][ix] > 0
@@ -106,12 +118,9 @@ def race(path):
             e2 = np.log(np.maximum(Q['exacta'][ix[0], ix[1]], 1e-9)) - np.log(np.maximum(base['exacta'][ix[0], ix[1]], 1e-12)) + lg(base['trifecta'])
         else:
             e2 = lg(o2)
-        y = np.all([x == h for x, h in zip(ix, hit[k])], axis=0)
-        if y.sum() != 1:
-            return None
         X = np.stack([own, own ** 2 / 10, lg(base[k]), lg(mod[k]) - lg(base[k]), lg(o1), e2], 1)
-        out[k] = (X.astype('f4'), T[k][ix].astype('f4'), int(np.argmax(y)))
-    return rid, g['date'].iloc[0], float(g['odds'].min()), out
+        out[k] = (ix, X, T[k][ix])
+    return out
 
 
 def load(y0, y1, scores=None):

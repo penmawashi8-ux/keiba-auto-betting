@@ -1,0 +1,48 @@
+name: Paper record
+
+# お金を賭けずに、締切前のオッズで馬単の買い目を記録する（paper.py）。購入や通知はしない。
+# GitHubの定期実行は数時間遅れることがあるため、深夜から1時間おきに起動を試みる。
+# 最初に動いた実行が待機して記録し、時間制限の前に次の実行へ引き継ぐ。開催がなければすぐ終わる。
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '開催がない日でも準備と結果の照合を行う（動作確認用）'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 16-23 * * *'
+    - cron: '17 0-6 * * *'
+
+concurrency:
+  group: paper
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install --quiet requests==2.34.2
+      - id: check
+        run: python3 paper.py check
+      - if: steps.check.outputs.work == 'true' || inputs.force
+        run: pip install --quiet numpy==2.5.3 scipy==1.18.1 pandas==3.0.5 lightgbm==4.7.0
+      - if: steps.check.outputs.work == 'true' || inputs.force
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          python3 paper.py run

@@ -80,9 +80,9 @@ def parse_race_info(html):
 
 
 def parse_result(html):
-    """単勝・複勝・3連複・3連単の払戻（100円あたり）。同着で的中が複数ある場合はすべて返す。"""
+    """単勝・複勝・馬単・3連複・3連単の払戻（100円あたり）。同着で的中が複数ある場合はすべて返す。"""
     pays = {}
-    for name, size in (('Tansho', 1), ('Fukusho', 1), ('Fuku3', 3), ('Tan3', 3)):
+    for name, size in (('Tansho', 1), ('Fukusho', 1), ('Umatan', 2), ('Fuku3', 3), ('Tan3', 3)):
         m = re.search(rf'<tr class="{name}">(.*?)</tr>', html, re.DOTALL)
         if not m:
             continue
@@ -126,6 +126,45 @@ def parse_horses(html):
     return out
 
 
+def parse_card(html):
+    """出馬表の出走馬。parse_horses と同じ項目名で返す。取消・除外の馬は rank に入れる。"""
+    def find(pattern, text):
+        m = re.search(pattern, text, re.DOTALL)
+        return unicodedata.normalize('NFKC', m.group(1)).strip() if m else ''
+    out = []
+    for cls, row in re.findall(r'<tr class="(HorseList[^"]*)"[^>]*>(.*?)</tr>', html, re.DOTALL):
+        num = find(r'<td class="Umaban\d*[^"]*">\s*(\d+)\s*</td>', row)
+        if 'class="HorseInfo"' not in row or not num:    # 別表の行、または枠順の確定前
+            continue
+        weight = re.search(r'<td class="Weight">\s*(\d+)\s*(?:<small>\(([^)]*)\))?', row)
+        gone = re.search(r'取消|除外', _text(row)) if 'Cancel' in cls else None
+        out.append({
+            'rank': gone.group() if gone else '取消' if 'Cancel' in cls else '',
+            'waku': find(r'<td class="Waku(\d)', row), 'num': num,
+            'horse_id': find(r'/horse/(\w+)', row),
+            'sex_age': find(r'<td class="Barei[^"]*">(.*?)</td>', row),
+            'carried': find(r'<td class="Barei[^"]*">.*?</td>\s*<td class="Txt_C">(.*?)</td>', row),
+            'jockey_id': find(r'/jockey/(?:result/recent/)?(\w+)', row),
+            'trainer_id': find(r'/trainer/(?:result/recent/)?(\w+)', row),
+            'weight': (weight and weight.group(1)) or '',
+            'weight_diff': (weight and weight.group(2)) or '',
+        })
+    return out
+
+
+def parse_race_list(html):
+    """開催日の一覧から [{race_id, start(時, 分), jump}]"""
+    out = {}
+    for item in re.findall(r'<li class="RaceList_DataItem.*?</li>', html, re.DOTALL):
+        rid = re.search(r'race_id=(\d{12})', item)
+        t = re.search(r'RaceList_Itemtime">\s*(\d{1,2}):(\d{2})', item)
+        if rid and t:
+            text = re.search(r'RaceList_ItemLong[^>]*>(.*?)</span>', item, re.DOTALL)
+            out[rid.group(1)] = {'race_id': rid.group(1), 'start': (int(t.group(1)), int(t.group(2))),
+                                 'jump': bool(text and '障' in text.group(1))}
+    return sorted(out.values(), key=lambda r: (r['start'], r['race_id']))
+
+
 def race_result(race_id):
     return parse_result(decode(get(f'{BASE}/race/result.html?race_id={race_id}').content))
 
@@ -134,12 +173,13 @@ def race_info(race_id):
     return parse_race_info(decode(get(f'{BASE}/race/shutuba.html?race_id={race_id}').content))
 
 
-def odds(race_id, bet_type):
-    """bet_type: 1=単勝 7=3連複 8=3連単。{馬番のtuple: オッズ}"""
-    data = get(f'{BASE}/api/api_get_jra_odds.html?race_id={race_id}'
-               f'&type={bet_type}&action=update').json().get('data')
+def odds_page(race_id, bet_type, retries=3):
+    """(状態, 更新時刻, {馬番のtuple: オッズ})。状態は yoso=発売前の予想 middle=発売中 result=確定。"""
+    page = get(f'{BASE}/api/api_get_jra_odds.html?race_id={race_id}'
+               f'&type={bet_type}&action=update', retries).json()
+    data = page.get('data')
     if not isinstance(data, dict):
-        return {}
+        return f"{page.get('status')}:{page.get('reason')}", '', {}
     raw = (data.get('odds') or {}).get(str(bet_type)) or {}
     out = {}
     for k, v in raw.items():
@@ -149,4 +189,9 @@ def odds(race_id, bet_type):
             continue
         if x > 0:  # 取消馬は0や負の値
             out[tuple(int(k[i:i + 2]) for i in range(0, len(k), 2))] = x
-    return out
+    return page.get('status', ''), data.get('official_datetime') or '', out
+
+
+def odds(race_id, bet_type):
+    """bet_type: 1=単勝 4=馬連 6=馬単 7=3連複 8=3連単。{馬番のtuple: オッズ}"""
+    return odds_page(race_id, bet_type)[2]

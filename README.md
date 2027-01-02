@@ -23,3 +23,16 @@
 | `test_features.py` | 特徴量に未来の情報が混ざっていないことの確認 |
 | `test_web.js` | 購入まわりの安全確認: `node test_web.js` |
 | `fetch_horses.py` | 全馬の成績を取得し `horses_<年>.csv.gz` を作る（途中再開可） |
+| `paper_train.py` | 自動記録用のモデルを作り `paper_model/` に保存（年に1回） |
+| `paper.py` / `test_paper.py` | 賭けずに、発走約5分前のオッズで馬単の買い目を記録し結果と照合する / そのテスト |
+
+## 自動記録（賭けない）
+`.github/workflows/paper.yml` が開催日に `paper.py` を動かす。購入も通知もしない。
+
+- `paper/summary.txt`: 途中経過。見るのは基本的にここだけ
+- `paper/races/<日付>.csv`: 全レースの記録の成否（取り逃しも残す）
+- `paper/bets/<日付>.csv`: 推定期待値1以上の馬単と、その結果
+- `paper/results/<日付>.csv.gz`: 全馬の成績（次の開催日の予想に使う）
+
+判定の条件は `paper.py` の冒頭に固定してある。**的中160回に達するまでの数字は途中経過で、合否ではない。**
+年が変わったら、その年用のモデルを `paper_train.py` で作り直すまで記録は止まる。

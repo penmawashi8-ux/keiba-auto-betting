@@ -13,6 +13,8 @@ CLASS_LEVEL = {'新馬': 0, '未勝利': 1, '1勝': 2, '2勝': 3, '3勝': 4,
                'オープン': 5, 'OP': 5, 'L': 5, 'G3': 6, 'G2': 7, 'G1': 8}
 GOING = {'良': 0, '稍': 1, '重': 2, '不': 3}
 PAST = 5
+HISTORY = ['rest', 'dlv', 'ddist', 'dcar', 'same_jockey', 'same_surf', 'spd_avg', 'fin_avg', 'mkt_avg',
+           'l3_avg', 'pos_avg', 'spd_max', 'spd_fit']
 NOT_FEATURES = {'race_id', 'date', 'num', 'horse_id', 'odds', 'win', 'place', 'place_pay', 'year', 'market'}
 
 
@@ -24,10 +26,17 @@ def seconds(t):
         return np.nan
 
 
-def load(max_year=None):
+def load(max_year=None, extra=(), before=None):
+    """extra=追加で読むCSV、before=この開催日より前だけを使う（YYYYMMDD）"""
     files = [f for f in sorted(glob.glob('horses_*.csv.gz'))
              if max_year is None or int(f[7:11]) <= max_year]
-    d = pd.concat([pd.read_csv(f, dtype=str, keep_default_na=False) for f in files], ignore_index=True)
+    d = pd.concat([pd.read_csv(f, dtype=str, keep_default_na=False) for f in [*files, *extra]], ignore_index=True)
+    return prepare(d if before is None else d[d['date'] < before])
+
+
+def prepare(d):
+    """CSVの文字列を数値に直し、レース内の値を足す。"""
+    d = d.copy()
     for c in ('distance', 'waku', 'num', 'carried', 'popular', 'odds', 'last3f',
               'weight', 'weight_diff', 'place_pay'):
         d[c] = pd.to_numeric(d[c], errors='coerce')
@@ -81,11 +90,19 @@ def speed(d):
     return np.clip(out, -12, 12)
 
 
+def new_state():
+    return defaultdict(lambda: deque(maxlen=PAST)), defaultdict(lambda: np.zeros(4))
+
+
 def build(max_year=None):
     d = load(max_year)
     d['spd'] = speed(d)
-    past = defaultdict(lambda: deque(maxlen=PAST))
-    tot = defaultdict(lambda: np.zeros(4))     # 出走, 勝ち, 複勝, 市場の期待勝ち数
+    return finish(*rows(d, new_state()))
+
+
+def rows(d, state, update=True):
+    """state（それまでの集計）から特徴量を作る。update=True なら日ごとに結果を state へ加える。"""
+    past, tot = state                          # tot: 出走, 勝ち, 複勝, 市場の期待勝ち数
     feats = [None] * len(d)
     R = list(d.itertuples(index=False))
 
@@ -98,8 +115,8 @@ def build(max_year=None):
     for _, idx in d.groupby('date', sort=True).indices.items():
         for i in idx:
             r = R[i]
-            h = past[r.horse_id]
-            f = {'runs': tot[('h', r.horse_id)][0]}
+            h = past.get(r.horse_id, ())
+            f = {'runs': tot[('h', r.horse_id)][0] if ('h', r.horse_id) in tot else 0.0}
             for k in (1, 2, 3):
                 p = h[-k] if len(h) >= k else None
                 f[f'fin{k}'] = p['fin'] if p else np.nan
@@ -132,7 +149,7 @@ def build(max_year=None):
             rate(('jt', r.jockey_id, r.trainer_id), 'jt', f, 20)
             rate(('w', r.venue, r.surf, r.distance, r.waku), 'waku', f, 100)
             feats[i] = f
-        for i in idx:                       # 当日分は全レースの特徴量を作り終えてから加える
+        for i in idx if update else ():     # 当日分は全レースの特徴量を作り終えてから加える
             r = R[i]
             x = np.array([1, r.win, r.place, r.market if r.market == r.market else 0.07])
             for k in (('h', r.horse_id), ('hs', r.horse_id, r.surf), ('hg', r.horse_id, r.surf, r.go >= 2),
@@ -145,7 +162,14 @@ def build(max_year=None):
                 'spd': r.spd, 'mkt': np.log(r.market) + np.log(r.n), 'l3': r.l3_gap,
                 'pos': (r.first_pos - 1) / max(r.n - 1, 1), 'day': r.day, 'lv': r.lv,
                 'dist': r.distance, 'car': r.carried, 'jockey': r.jockey_id, 'surf': r.surf})
+    return d, feats
+
+
+def finish(d, feats, live=False):
+    """レース内の相対値を足して表にする。live=True は結果がまだ無い当日のレース。"""
     f = pd.DataFrame(feats, index=d.index)
+    for c in set(HISTORY) - set(f.columns):     # 全馬が初出走のレース
+        f[c] = np.nan
     base = d[['race_id', 'date', 'num', 'horse_id', 'odds', 'market', 'win', 'place', 'place_pay',
               'n', 'venue', 'surf', 'distance', 'go', 'lv', 'waku', 'sex', 'age', 'carried',
               'weight', 'weight_diff']]
@@ -155,6 +179,8 @@ def build(max_year=None):
               'jky_win', 'trn_win', 'horse_win', 'carried', 'weight'):
         out[c + '_r'] = out[c] - out.groupby('race_id')[c].transform('mean')
     out['year'] = out['date'].str[:4].astype(int)
+    if live:
+        return out.reset_index(drop=True)
     # オッズ欠損・勝ち馬1頭でないレース（同着）は学習と採点から外す
     ok = out.groupby('race_id')['win'].transform('sum').eq(1) & out.groupby('race_id')['odds'].transform(lambda s: s.gt(0).all())
     return out[ok].reset_index(drop=True)

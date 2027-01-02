@@ -51,19 +51,22 @@ def read_cache():
     return done
 
 
+def rows_of(race_id, date, i, horses, pays):
+    """1レースの全馬を horses_<年>.csv.gz の形にする。"""
+    place = {c[0]: y for c, y in pays.get('Fukusho', {}).items()}
+    return [{'race_id': race_id, 'date': date, 'surface': i['surface'],
+             'distance': i['distance'], 'going': i['going'], 'race_class': i['race_class'],
+             **h, 'place_pay': place.get(int(h['num'] or 0), 0)} for h in horses]
+
+
 def build(races, done):
     years = {}
     for r in races:
         d = done.get(r['race_id'])
-        if not d:
-            continue
-        i, pays = d['info'], d['pays']
-        place = {c[0]: y for c, y in pays.get('Fukusho', [])}
-        for h in d['horses']:
-            years.setdefault(r['date'][:4], []).append({
-                'race_id': r['race_id'], 'date': r['date'], 'surface': i['surface'],
-                'distance': i['distance'], 'going': i['going'], 'race_class': i['race_class'],
-                **h, 'place_pay': place.get(int(h['num'] or 0), 0)})
+        if d:
+            pays = {k: {tuple(c): y for c, y in v} for k, v in d['pays'].items()}
+            years.setdefault(r['date'][:4], []).extend(
+                rows_of(r['race_id'], r['date'], d['info'], d['horses'], pays))
     for y, rows in sorted(years.items()):
         with gzip.open(f'horses_{y}.csv.gz', 'wt', newline='', encoding='utf-8') as f:
             w = csv.DictWriter(f, fieldnames=rows[0].keys())
