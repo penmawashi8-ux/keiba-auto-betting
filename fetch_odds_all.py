@@ -1,9 +1,9 @@
-"""期待値モデル用に、2024〜2026年の全券種の確定オッズを取得して cache/odds/ に保存する。
+"""期待値モデル用に、馬連・馬単・3連複・3連単の確定オッズを取得して cache/odds/ に保存する。
 
-使い方: python3 fetch_odds_all.py
+使い方: python3 fetch_odds_all.py [開始年 終了年]   (省略時は2024〜2026年)
 無作為な順に取るので、途中までの分でも偏りのない標本になる。毎秒約2.5件、再開可能。
 """
-import gzip, json, os, random, time
+import gzip, json, os, random, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 import netkeiba
@@ -11,7 +11,7 @@ from fetch_horses import MAX_PAUSES, PAUSE, wait_turn
 from racedata import read_csv
 
 OUT = 'cache/odds'
-TYPES = {'quinella': 4, 'wide': 5, 'exacta': 6, 'trio': 7, 'trifecta': 8}
+TYPES = {'quinella': 4, 'exacta': 6, 'trio': 7, 'trifecta': 8}
 
 
 def fetch(race_id):
@@ -39,7 +39,9 @@ def safe(race_id):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    ids = sorted({r['race_id'] for r in read_csv('backtest_all_enriched.csv') if r['date'] >= '2024'})
+    y0, y1 = sys.argv[1:3] if len(sys.argv) > 2 else ('2024', '2026')
+    ids = sorted({r['race_id'] for r in read_csv('backtest_all_enriched.csv')
+                  if y0 <= r['date'][:4] <= y1 and r['surface'] != '障害'})
     random.Random(0).shuffle(ids)
     ids = [i for i in ids if not os.path.exists(f'{OUT}/{i}.json.gz')]
     print(f'todo {len(ids)}', flush=True)

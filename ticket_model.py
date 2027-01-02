@@ -114,10 +114,10 @@ def race(path):
     return rid, g['date'].iloc[0], float(g['odds'].min()), out
 
 
-def load(y0, y1):
+def load(y0, y1, scores=None):
     global S, R3
     import features as F
-    s = pd.read_pickle('cache/scores.pkl')
+    s = scores if scores is not None else pd.read_pickle('cache/scores.pkl')
     s = s[s['date'].str[:4].astype(int).between(y0, y1) & (s['surf'] < 2)]
     S = {r: g for r, g in s.groupby('race_id')}
     R3 = {}

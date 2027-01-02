@@ -5,6 +5,7 @@ from unittest import mock
 import numpy as np
 
 import features as F
+import features2 as G
 
 
 class NoLeak(unittest.TestCase):
@@ -23,9 +24,10 @@ class NoLeak(unittest.TestCase):
         built = []
         for data in (raw, cut, fake):
             with mock.patch.object(F, 'load', lambda *_a, data=data: data.copy()):
-                b = F.build()
+                b, new = G.add(data.copy(), F.build())
             built.append(b[b['date'] == day].reset_index(drop=True))
-        cols = F.columns(built[0])
+        cols = [c for c in F.columns(built[0]) if c != 'rank3']
+        self.assertTrue(set(new) <= set(cols))
         self.assertGreater(len(built[0]), 100)
         for other in built[1:]:
             np.testing.assert_allclose(built[0][cols].astype(float), other[cols].astype(float))
